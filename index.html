@@ -89,9 +89,7 @@ h2{font:700 15px/1.2 "Source Sans 3",system-ui,sans-serif;color:var(--soft);marg
 .card .when strong em{font-style:normal;font-size:.5em;margin-left:3px}
 .card .when.none strong{font-size:18px}
 .empty-home{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--soft)}
-.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:10px 12px;margin:-4px 0 14px}
-.confirm button{border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;background:var(--bg)}
-.confirm .yes{background:var(--red);color:#fff}
+#remove.armed{background:var(--red);border-color:var(--red);color:#fff}
 footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 .warn{background:#fff3cd;color:#5c4400;padding:10px 12px;border-radius:10px;margin-top:14px;font-size:15px}
 </style>
@@ -120,7 +118,6 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 
   <section id="vDetail" hidden>
     <div class="head"><button id="toHome" class="back" type="button" aria-label="Retour à mes arrêts">‹</button><span id="hFlag"></span><div><b id="hStop"></b><span id="hDir"></span></div><button id="remove" class="chg" type="button">Retirer</button></div>
-    <div id="confirm" class="confirm" hidden><span>Retirer cet arrêt de ta liste ?</span><button id="yes" class="yes" type="button">Retirer</button><button id="no" type="button">Annuler</button></div>
     <div id="panel" class="panel" aria-live="polite"></div>
     <div id="nextWrap"><h2>Passages suivants</h2><div id="nextList" class="next"></div></div>
     <div id="tripWrap"><h2 id="tripH">Arrêts suivants</h2><ol id="trip" class="route trip"></ol></div>
@@ -267,7 +264,7 @@ function showDetail(c) {
   $('hFlag').innerHTML = flag(cur.l, true);
   $('hStop').textContent = D.stops[cur.s];
   $('hDir').textContent = 'vers ' + cur.v;
-  $('confirm').hidden = true;
+  disarm();
   sel = 0; show('vDetail'); renderDetail();
 }
 
@@ -314,9 +311,14 @@ $('linesBack').addEventListener('click', showHome);
 $('add').addEventListener('click', showLines);
 $('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showDetail(favs[+b.dataset.n]); });
 $('toHome').addEventListener('click', showHome);
-$('remove').addEventListener('click', () => { $('confirm').hidden = false; });
-$('no').addEventListener('click', () => { $('confirm').hidden = true; });
-$('yes').addEventListener('click', () => { favs = favs.filter(f => !same(f, cur)); save(); showHome(); });
+// un seul bouton : 1er appui -> « Confirmer », 2e appui -> retire l'arrêt
+let armTimer = 0;
+function disarm() { clearTimeout(armTimer); $('remove').classList.remove('armed'); $('remove').textContent = 'Retirer'; }
+$('remove').addEventListener('click', () => {
+  if ($('remove').classList.contains('armed')) { disarm(); favs = favs.filter(f => !same(f, cur)); save(); showHome(); return; }
+  $('remove').classList.add('armed'); $('remove').textContent = 'Confirmer';
+  armTimer = setTimeout(disarm, 4000);
+});
 $('nextList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.n; renderDetail(); } });
 function tick() {
   if (visible('vHome')) renderHome();
