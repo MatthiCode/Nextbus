@@ -3,6 +3,8 @@
 Petite app web minimaliste qui affiche les prochains passages à un arrêt du réseau TILT,
 à partir des horaires théoriques du guide « hiver 2026-2027 » (valable du 1er septembre 2026 au 2 juillet 2027).
 
+Le logo TILT (`tilt-logo-*.png`) est extrait de la couverture du guide.
+
 Ouvrir `index.html` dans un navigateur (aucun serveur ni dépendance nécessaire).
 
 - L'écran d'accueil liste tous tes arrêts enregistrés, chacun avec le temps restant et l'heure du prochain passage.

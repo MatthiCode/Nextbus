@@ -24,8 +24,13 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",system
 button{font:inherit;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
 .bar{display:flex;align-items:center;gap:10px;min-height:48px}
-h1{font:800 30px/1.05 "Fira Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0;flex:1}
-.logo{display:inline-block;width:20px;height:28px;background:var(--red);clip-path:polygon(0 0,100% 14%,100% 100%,0 86%)}
+h1{font:800 26px/1.05 "Fira Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0;flex:1}
+.brand{flex:none;display:flex}
+.brand img{height:44px;width:auto;display:block}
+.lg-d{display:none!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-l{display:none!important}:root:not([data-theme=light]) .lg-d{display:block!important}}
+:root[data-theme=dark] .lg-l{display:none!important}
+:root[data-theme=dark] .lg-d{display:block!important}
 .back{border:0;background:var(--card);width:44px;height:44px;border-radius:12px;font-size:24px;line-height:1;cursor:pointer}
 .hint{color:var(--soft);margin:2px 0 12px}
 .flag{display:inline-grid;place-items:center;min-width:30px;height:28px;padding:0 6px;font:800 16px/1 "Fira Sans Condensed",sans-serif;color:#fff;clip-path:polygon(0 0,100% 10%,100% 100%,0 90%);flex:none}
@@ -92,7 +97,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 <body>
 <div class="wrap">
   <section id="vLines" hidden>
-    <div class="bar"><button id="linesBack" class="back" type="button" aria-label="Retour à mes arrêts" hidden>‹</button><span class="logo"></span><h1>Prochain bus</h1></div>
+    <div class="bar"><button id="linesBack" class="back" type="button" aria-label="Retour à mes arrêts" hidden>‹</button><span class="brand"><img class="lg-l" src="tilt-logo-light.png" alt="TILT" width="82" height="44"><img class="lg-d" src="tilt-logo-dark.png" alt="TILT" width="82" height="44"></span><h1>Prochain bus</h1></div>
     <p class="hint">Choisis ta ligne</p>
     <ul id="lineList" class="lines"></ul>
   </section>
@@ -105,7 +110,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
   </section>
 
   <section id="vHome" hidden>
-    <div class="bar"><span class="logo"></span><h1>Prochain bus</h1><button id="add" class="chg" type="button">+ Ajouter</button></div>
+    <div class="bar"><span class="brand"><img class="lg-l" src="tilt-logo-light.png" alt="TILT" width="82" height="44"><img class="lg-d" src="tilt-logo-dark.png" alt="TILT" width="82" height="44"></span><h1>Prochain bus</h1><button id="add" class="chg" type="button">+ Ajouter</button></div>
     <ul id="cards" class="cards"></ul>
     <p id="homeHint" class="hint" style="margin-top:12px">Touche un arrêt pour voir le détail du trajet.</p>
     <footer><span id="hStatus"></span> Horaires théoriques du guide TILT (1<sup>er</sup> sept. 2026 – 2 juil. 2027, vacances zone B). Temps réel : application Pysae.</footer>
