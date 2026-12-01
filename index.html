@@ -84,6 +84,26 @@ h2{font:700 15px/1.2 "Source Sans 3",system-ui,sans-serif;color:var(--soft);marg
 .trip li.after .r{color:var(--soft)}
 .trip li.after .tm{opacity:.6}
 .trip .tag{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:6px;background:var(--c);color:#fff;font:700 12px/1.3 "Source Sans 3",sans-serif;vertical-align:2px}
+.me{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--line);padding:0;overflow:hidden;cursor:pointer;background:var(--card);display:grid;place-items:center}
+.me:hover{border-color:var(--red)}
+.av{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--red);color:#fff;font:800 20px/1 "Fira Sans Condensed",sans-serif;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.none{background:var(--card);color:var(--soft)}
+.av svg{width:58%;height:58%}
+.hello{font:800 24px/1.15 "Fira Sans Condensed",sans-serif;letter-spacing:-.01em;margin:14px 0 2px}
+.hello+p{color:var(--soft);margin:0 0 12px}
+.addbtn{width:100%;margin-top:10px;border:2px dashed var(--line);background:none;border-radius:14px;padding:14px;font-weight:700;font-size:17px;cursor:pointer;color:var(--ink)}
+.addbtn:hover{border-color:var(--red)}
+.prof{display:grid;justify-items:center;gap:14px;margin-top:18px}
+.prof .bigav{width:132px;height:132px;font-size:52px}
+.prof .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.prof label.chg,.prof button.chg{display:inline-block}
+.field{width:100%;max-width:360px}
+.field label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+.field input{width:100%;font:600 18px/1.2 "Source Sans 3",system-ui,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--red)}
+.done{background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 28px;font-weight:700;font-size:17px;cursor:pointer}
+.msg{min-height:1.4em;color:var(--soft);font-size:14px;margin:0}
 .hintc{color:var(--soft);font-size:15px;margin:-2px 0 6px}
 .arr{margin-top:16px;padding-top:14px;border-top:1px solid rgb(255 255 255/.16);font-size:17px;color:#dcdcdc}
 .arr b{color:#fff}
@@ -121,10 +141,28 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
   </section>
 
   <section id="vHome" hidden>
-    <div class="bar"><span class="brand"><img class="lg-l" src="tilt-logo-light.png" alt="TILT" width="82" height="44"><img class="lg-d" src="tilt-logo-dark.png" alt="TILT" width="82" height="44"></span><h1>Prochain bus</h1><button id="add" class="chg" type="button">+ Ajouter</button></div>
+    <div class="bar"><span class="brand"><img class="lg-l" src="tilt-logo-light.png" alt="TILT" width="82" height="44"><img class="lg-d" src="tilt-logo-dark.png" alt="TILT" width="82" height="44"></span><h1>Prochain bus</h1><button id="meBtn" class="me" type="button" aria-label="Mon profil"></button></div>
+    <p id="hello" class="hello"></p><p id="helloSub"></p>
     <ul id="cards" class="cards"></ul>
+    <button id="add" class="addbtn" type="button">+ Ajouter un arrêt</button>
     <p id="homeHint" class="hint" style="margin-top:12px">Touche un arrêt pour voir le détail du trajet.</p>
     <footer><span id="hStatus"></span> Horaires théoriques du guide TILT (1<sup>er</sup> sept. 2026 – 2 juil. 2027, vacances zone B). Temps réel : application Pysae.</footer>
+  </section>
+
+  <section id="vProfile" hidden>
+    <div class="bar"><button id="profBack" class="back" type="button" aria-label="Retour">‹</button><h1>Mon profil</h1></div>
+    <div class="prof">
+      <span id="profAv" class="av bigav"></span>
+      <div class="acts">
+        <label class="chg" for="photo">Choisir une photo</label>
+        <input id="photo" type="file" accept="image/*" hidden>
+        <button id="noPhoto" class="chg" type="button">Retirer la photo</button>
+      </div>
+      <p id="profMsg" class="msg" aria-live="polite"></p>
+      <div class="field"><label for="nick">Pseudo</label><input id="nick" type="text" maxlength="24" autocomplete="nickname" placeholder="Ton pseudo"></div>
+      <button id="profDone" class="done" type="button">Enregistrer</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:18px">Ton pseudo et ta photo restent sur ce téléphone, rien n'est envoyé.</p>
   </section>
 
   <section id="vDetail" hidden>
@@ -230,7 +268,7 @@ let cur = null, pickLine = null, pickDir = null, sel = 0, deps = [];
 const save = () => store.set('favs', favs);
 
 function show(v) {
-  for (const id of ['vLines', 'vStops', 'vHome', 'vDetail']) $(id).hidden = id !== v;
+  for (const id of ['vLines', 'vStops', 'vHome', 'vDetail', 'vProfile']) $(id).hidden = id !== v;
   window.scrollTo(0, 0);
 }
 const visible = id => !$(id).hidden;
@@ -274,6 +312,7 @@ function renderHome() {
     return `<li><button type="button" class="card" data-n="${n}" style="--c:${LINES[c.l][0]}">${flag(c.l, true)}<span><b>${esc(D.stops[c.s])}</b><small>vers ${esc(c.v)}</small>${c.to != null ? `<small class="down">↓ ${esc(D.stops[c.to])}${x ? ' à ' + hhmm(x.arr) : ''}</small>` : ''}</span>${when}</button></li>`;
   }).join('');
   $('hStatus').textContent = statusText(now);
+  renderMe();
 }
 function showDetail(c) {
   cur = c;
@@ -347,6 +386,61 @@ $('stopList').addEventListener('click', e => {
 $('toLines').addEventListener('click', showLines);
 $('linesBack').addEventListener('click', showHome);
 $('add').addEventListener('click', showLines);
+
+// ---- profil : pseudo + photo, gardés dans le navigateur ----
+let profile = store.get('profile', {}) || {};
+const PERSON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.6-4.6 4-7.2 8.5-7.2s7.9 2.6 8.5 7.2z"/></svg>';
+function avatar(el, p) {
+  el.classList.toggle('none', !p.photo && !p.nick);
+  el.innerHTML = '';
+  if (p.photo) { const img = new Image(); img.src = p.photo; img.alt = ''; el.append(img); }
+  else if (p.nick) el.textContent = [...p.nick.trim()][0].toUpperCase();
+  else el.innerHTML = PERSON;
+}
+function renderMe() {
+  const b = $('meBtn'); b.innerHTML = '<span class="av"></span>'; avatar(b.firstChild, profile);
+  const h = new Date().getHours(), hi = h >= 18 || h < 5 ? 'Bonsoir' : 'Salut';
+  $('hello').textContent = profile.nick ? `${hi} ${profile.nick} !` : '';
+  $('helloSub').textContent = profile.nick ? 'Voici tes prochains bus.' : '';
+  $('hello').hidden = $('helloSub').hidden = !profile.nick;
+}
+let draft = {};
+function showProfile() {
+  draft = {...profile};
+  $('nick').value = draft.nick || '';
+  $('profMsg').textContent = '';
+  avatar($('profAv'), draft);
+  $('noPhoto').hidden = !draft.photo;
+  show('vProfile');
+}
+$('meBtn').addEventListener('click', showProfile);
+$('profBack').addEventListener('click', showHome);
+$('nick').addEventListener('input', () => { draft.nick = $('nick').value.trim(); if (!draft.photo) avatar($('profAv'), draft); });
+$('noPhoto').addEventListener('click', () => { delete draft.photo; avatar($('profAv'), draft); $('noPhoto').hidden = true; });
+$('photo').addEventListener('change', () => {
+  const f = $('photo').files[0]; $('photo').value = '';
+  if (!f) return;
+  $('profMsg').textContent = 'Chargement…';
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    // recadre au centre en carré 256 px pour une photo légère
+    const S = 256, c = document.createElement('canvas'), side = Math.min(img.naturalWidth, img.naturalHeight);
+    c.width = c.height = S;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, S, S);
+    draft.photo = c.toDataURL('image/jpeg', 0.85);
+    URL.revokeObjectURL(url);
+    avatar($('profAv'), draft); $('noPhoto').hidden = false; $('profMsg').textContent = '';
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('profMsg').textContent = 'Impossible de lire cette image.'; };
+  img.src = url;
+});
+$('profDone').addEventListener('click', () => {
+  draft.nick = $('nick').value.trim();
+  const p = {}; if (draft.nick) p.nick = draft.nick; if (draft.photo) p.photo = draft.photo;
+  try { localStorage.setItem('nextbus.profile', JSON.stringify(p)); }
+  catch (e) { $('profMsg').textContent = 'Impossible d’enregistrer ici (stockage du navigateur indisponible ou plein).'; return; }
+  profile = p; showHome();
+});
 $('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showDetail(favs[+b.dataset.n]); });
 $('toHome').addEventListener('click', showHome);
 // un seul bouton : 1er appui -> « Confirmer », 2e appui -> retire l'arrêt

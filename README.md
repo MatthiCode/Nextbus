@@ -13,6 +13,8 @@ Ouvrir `index.html` dans un navigateur (aucun serveur ni dépendance nécessaire
   (on peut toucher un autre passage pour voir les siens) ; « Retirer » l'enlève de la liste.
 - Dans les arrêts suivants, on touche l'arrêt où l'on descend : l'app affiche l'heure d'arrivée et la durée
   du trajet, ne garde que les bus qui y vont, et s'en souvient (affiché aussi sur la carte de l'accueil).
+- Profil : pseudo et photo (rond en haut à droite de l'accueil), gardés uniquement dans le navigateur ;
+  la photo est recadrée en carré 256 px avant d'être enregistrée.
 - Tient compte des jours (L-V, samedi, dimanche), des jours fériés et des vacances scolaires zone B :
   ligne C et courses « période scolaire » uniquement en période scolaire, ligne G le dimanche soir avant
   un jour de classe, lignes D/E PRO du lundi au vendredi, arrêts non desservis à Trégastel le lundi (marché),
