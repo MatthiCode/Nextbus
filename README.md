@@ -5,9 +5,10 @@ Petite app web minimaliste qui affiche les prochains passages à un arrêt du r�
 
 Ouvrir `index.html` dans un navigateur (aucun serveur ni dépendance nécessaire).
 
-- On choisit la ligne, puis la direction et l'arrêt dans la liste des arrêts (le choix est mémorisé).
-- L'écran d'accueil affiche l'heure du prochain passage et le temps restant, les passages suivants,
-  et les arrêts suivants de ce bus avec leurs horaires (on peut toucher un autre passage pour voir les siens).
+- L'écran d'accueil liste tous tes arrêts enregistrés, chacun avec le temps restant et l'heure du prochain passage.
+- « + Ajouter » : on choisit la ligne, puis la direction et l'arrêt (la liste est mémorisée dans le navigateur).
+- En touchant un arrêt : prochain passage, passages suivants et arrêts suivants du bus avec leurs horaires
+  (on peut toucher un autre passage pour voir les siens) ; « Retirer » l'enlève de la liste.
 - Tient compte des jours (L-V, samedi, dimanche), des jours fériés et des vacances scolaires zone B :
   ligne C et courses « période scolaire » uniquement en période scolaire, ligne G le dimanche soir avant
   un jour de classe, lignes D/E PRO du lundi au vendredi, arrêts non desservis à Trégastel le lundi (marché),

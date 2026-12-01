@@ -72,6 +72,19 @@ h2{font:700 15px/1.2 "Source Sans 3",system-ui,sans-serif;color:var(--soft);marg
 .trip li.here{font-weight:700}
 .trip li.here::after{width:19px;height:19px;margin-top:-9.5px;left:5px;background:var(--c)}
 .trip .tm{font:800 19px/1 "Fira Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cards{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.card{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;border:0;border-left:6px solid var(--c);border-radius:14px;background:var(--panel);color:#fff;padding:14px 16px 14px 14px;cursor:pointer}
+.card:hover{filter:brightness(1.12)}
+.card b{display:block;font:800 20px/1.15 "Fira Sans Condensed",sans-serif}
+.card small{color:#c8c8c8;font-size:14px;display:block}
+.card .when{text-align:right;white-space:nowrap}
+.card .when strong{display:block;font:800 34px/1 "Fira Sans Condensed",sans-serif;letter-spacing:-.02em}
+.card .when strong em{font-style:normal;font-size:.5em;margin-left:3px}
+.card .when.none strong{font-size:18px}
+.empty-home{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--soft)}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:10px 12px;margin:-4px 0 14px}
+.confirm button{border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;background:var(--bg)}
+.confirm .yes{background:var(--red);color:#fff}
 footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 .warn{background:#fff3cd;color:#5c4400;padding:10px 12px;border-radius:10px;margin-top:14px;font-size:15px}
 </style>
@@ -79,7 +92,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 <body>
 <div class="wrap">
   <section id="vLines" hidden>
-    <div class="bar"><span class="logo"></span><h1>Prochain bus</h1></div>
+    <div class="bar"><button id="linesBack" class="back" type="button" aria-label="Retour à mes arrêts" hidden>‹</button><span class="logo"></span><h1>Prochain bus</h1></div>
     <p class="hint">Choisis ta ligne</p>
     <ul id="lineList" class="lines"></ul>
   </section>
@@ -92,7 +105,15 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
   </section>
 
   <section id="vHome" hidden>
-    <div class="head"><span id="hFlag"></span><div><b id="hStop"></b><span id="hDir"></span></div><button id="change" class="chg" type="button">Changer</button></div>
+    <div class="bar"><span class="logo"></span><h1>Prochain bus</h1><button id="add" class="chg" type="button">+ Ajouter</button></div>
+    <ul id="cards" class="cards"></ul>
+    <p id="homeHint" class="hint" style="margin-top:12px">Touche un arrêt pour voir le détail du trajet.</p>
+    <footer><span id="hStatus"></span> Horaires théoriques du guide TILT (1<sup>er</sup> sept. 2026 – 2 juil. 2027, vacances zone B). Temps réel : application Pysae.</footer>
+  </section>
+
+  <section id="vDetail" hidden>
+    <div class="head"><button id="toHome" class="back" type="button" aria-label="Retour à mes arrêts">‹</button><span id="hFlag"></span><div><b id="hStop"></b><span id="hDir"></span></div><button id="remove" class="chg" type="button">Retirer</button></div>
+    <div id="confirm" class="confirm" hidden><span>Retirer cet arrêt de ta liste ?</span><button id="yes" class="yes" type="button">Retirer</button><button id="no" type="button">Annuler</button></div>
     <div id="panel" class="panel" aria-live="polite"></div>
     <div id="nextWrap"><h2>Passages suivants</h2><div id="nextList" class="next"></div></div>
     <div id="tripWrap"><h2 id="tripH">Arrêts suivants</h2><ol id="trip" class="route trip"></ol></div>
@@ -179,16 +200,23 @@ const flag = (l, big) => `<span class="flag${big ? ' big' : ''}${l === 'F' ? ' d
 const fmtDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 const dayWord = x => x.k === 0 ? "aujourd'hui" : x.k === 1 ? 'demain' : fmtDate(x.date);
 
-let cur = store.get('choice', null), pickLine = null, pickDir = null, sel = 0, deps = [];
-if (!cur || !LINES[cur.l] || !(DIRS[cur.l] || []).includes(cur.v) || !stopsOf(cur.l, cur.v).includes(cur.s)) cur = null;
+const valid = c => c && LINES[c.l] && (DIRS[c.l] || []).includes(c.v) && stopsOf(c.l, c.v).includes(c.s);
+const same = (a, b) => a.l === b.l && a.v === b.v && a.s === b.s;
+let favs = store.get('favs', null);
+if (!Array.isArray(favs)) favs = [store.get('choice', null)];   // reprend le choix de l'ancienne version
+favs = favs.filter(valid);
+let cur = null, pickLine = null, pickDir = null, sel = 0, deps = [];
+const save = () => store.set('favs', favs);
 
 function show(v) {
-  for (const id of ['vLines', 'vStops', 'vHome']) $(id).hidden = id !== v;
+  for (const id of ['vLines', 'vStops', 'vHome', 'vDetail']) $(id).hidden = id !== v;
   window.scrollTo(0, 0);
 }
+const visible = id => !$(id).hidden;
 function showLines() {
   $('lineList').innerHTML = ORDER.filter(l => DIRS[l]).map(l =>
     `<li><button type="button" data-l="${l}">${flag(l, true)}<span><b>${esc(LINES[l][2])}</b><small>${esc(LINES[l][3])}</small></span></button></li>`).join('');
+  $('linesBack').hidden = !favs.length;
   show('vLines');
 }
 function showStops(l, v) {
@@ -198,18 +226,45 @@ function showStops(l, v) {
   $('stopsTitle').textContent = l === 'MAC' ? 'Le Macareux' : 'Ligne ' + LINES[l][1];
   $('seg').hidden = DIRS[l].length < 2;
   $('seg').innerHTML = DIRS[l].map(d => `<button type="button" data-v="${esc(d)}" aria-pressed="${d === pickDir}">vers ${esc(d)}</button>`).join('');
-  $('stopList').innerHTML = stopsOf(l, pickDir).map(s => `<li><button type="button" data-s="${s}">${esc(D.stops[s])}</button></li>`).join('');
+  $('stopList').innerHTML = stopsOf(l, pickDir).map(s => {
+    const saved = favs.some(f => same(f, {l, v: pickDir, s}));
+    return `<li><button type="button" data-s="${s}">${esc(D.stops[s])}${saved ? ' <span class="off">· déjà dans ta liste</span>' : ''}</button></li>`;
+  }).join('');
   show('vStops');
 }
+function statusText(now) {
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate()), f = fmtDate(day);
+  return `${f[0].toUpperCase() + f.slice(1)} : ${isHoliday(day) ? 'jour férié' : isSchool(day) ? 'période scolaire' : 'vacances scolaires'}.`;
+}
 function showHome() {
+  if (!favs.length) return showLines();
+  show('vHome'); renderHome();
+}
+function renderHome() {
+  const now = new Date();
+  $('cards').innerHTML = favs.map((c, n) => {
+    const x = departures(c, now, 1)[0];
+    let when = '<span class="when none"><strong>—</strong><small>aucun bus</small></span>';
+    if (x && x.k === 0) {
+      const h = Math.floor(x.ts / 60), m = x.ts % 60;
+      const big = x.ts < 1 ? 'À quai' : h ? `${h}<em>h</em>${String(m).padStart(2,'0')}` : `${m}<em>min</em>`;
+      when = `<span class="when"><strong>${big}</strong><small>à ${hhmm(x.m)}</small></span>`;
+    } else if (x) when = `<span class="when"><strong>${hhmm(x.m)}</strong><small>${esc(dayWord(x))}</small></span>`;
+    return `<li><button type="button" class="card" data-n="${n}" style="--c:${LINES[c.l][0]}">${flag(c.l, true)}<span><b>${esc(D.stops[c.s])}</b><small>vers ${esc(c.v)}</small></span>${when}</button></li>`;
+  }).join('');
+  $('hStatus').textContent = statusText(now);
+}
+function showDetail(c) {
+  cur = c;
   document.documentElement.style.setProperty('--c', LINES[cur.l][0]);
   $('hFlag').innerHTML = flag(cur.l, true);
   $('hStop').textContent = D.stops[cur.s];
   $('hDir').textContent = 'vers ' + cur.v;
-  sel = 0; show('vHome'); renderHome();
+  $('confirm').hidden = true;
+  sel = 0; show('vDetail'); renderDetail();
 }
 
-function renderHome() {
+function renderDetail() {
   const now = new Date();
   deps = departures(cur, now, 8);
   if (sel >= deps.length) sel = 0;
@@ -234,8 +289,8 @@ function renderHome() {
     for (let i = x.i; i < x.t.x.length; i += 2) if (!skipped(x.t, i, x.date)) rows.push(`<li${i === x.i ? ' class="here"' : ''}><span>${esc(D.stops[x.t.x[i]])}</span><span class="tm">${hhmm(x.t.x[i + 1])}</span></li>`);
     $('trip').innerHTML = rows.join('');
   }
-  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate()), s = iso(day);
-  $('status').textContent = `${fmtDate(day)[0].toUpperCase() + fmtDate(day).slice(1)} : ${isHoliday(day) ? 'jour férié' : isSchool(day) ? 'période scolaire' : 'vacances scolaires'}.`;
+  const s = iso(now);
+  $('status').textContent = statusText(now);
   $('warn').innerHTML = s < VALID[0] || s > VALID[1] ? '<div class="warn">Nous sommes en dehors de la période du guide (1er sept. 2026 – 2 juil. 2027) : les horaires affichés peuvent être faux.</div>' : '';
 }
 
@@ -243,14 +298,29 @@ $('lineList').addEventListener('click', e => { const b = e.target.closest('butto
 $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showStops(pickLine, b.dataset.v); });
 $('stopList').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  cur = {l: pickLine, v: pickDir, s: +b.dataset.s}; store.set('choice', cur); showHome();
+  const c = {l: pickLine, v: pickDir, s: +b.dataset.s};
+  if (!favs.some(f => same(f, c))) { favs.push(c); save(); }
+  showHome();
 });
 $('toLines').addEventListener('click', showLines);
-$('change').addEventListener('click', showLines);
-$('nextList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.n; renderHome(); } });
-cur ? showHome() : showLines();
-setInterval(() => { if (!$('vHome').hidden) { const t = deps[sel]; renderHome(); if (t && deps[sel] !== t) { const n = deps.findIndex(d => d.t === t.t && d.k === t.k); sel = n < 0 ? 0 : n; renderHome(); } } }, 15000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('vHome').hidden) renderHome(); });
+$('linesBack').addEventListener('click', showHome);
+$('add').addEventListener('click', showLines);
+$('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showDetail(favs[+b.dataset.n]); });
+$('toHome').addEventListener('click', showHome);
+$('remove').addEventListener('click', () => { $('confirm').hidden = false; });
+$('no').addEventListener('click', () => { $('confirm').hidden = true; });
+$('yes').addEventListener('click', () => { favs = favs.filter(f => !same(f, cur)); save(); showHome(); });
+$('nextList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.n; renderDetail(); } });
+function tick() {
+  if (visible('vHome')) renderHome();
+  if (visible('vDetail')) {
+    const t = deps[sel]; renderDetail();
+    if (t) { const n = deps.findIndex(d => d.t === t.t && d.k === t.k); if (n !== sel) { sel = n < 0 ? 0 : n; renderDetail(); } }
+  }
+}
+showHome();
+setInterval(tick, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 }
 </script>
 </body>
