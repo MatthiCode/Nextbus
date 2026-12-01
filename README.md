@@ -11,6 +11,8 @@ Ouvrir `index.html` dans un navigateur (aucun serveur ni dépendance nécessaire
 - « + Ajouter » : on choisit la ligne, puis la direction et l'arrêt (la liste est mémorisée dans le navigateur).
 - En touchant un arrêt : prochain passage, passages suivants et arrêts suivants du bus avec leurs horaires
   (on peut toucher un autre passage pour voir les siens) ; « Retirer » l'enlève de la liste.
+- Dans les arrêts suivants, on touche l'arrêt où l'on descend : l'app affiche l'heure d'arrivée et la durée
+  du trajet, ne garde que les bus qui y vont, et s'en souvient (affiché aussi sur la carte de l'accueil).
 - Tient compte des jours (L-V, samedi, dimanche), des jours fériés et des vacances scolaires zone B :
   ligne C et courses « période scolaire » uniquement en période scolaire, ligne G le dimanche soir avant
   un jour de classe, lignes D/E PRO du lundi au vendredi, arrêts non desservis à Trégastel le lundi (marché),

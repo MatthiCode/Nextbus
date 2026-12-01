@@ -75,9 +75,20 @@ h2{font:700 15px/1.2 "Source Sans 3",system-ui,sans-serif;color:var(--soft);marg
 .next button b{display:block;font:800 20px/1.1 "Fira Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .next button small{color:var(--soft);font-size:13px}
 .next button[aria-pressed=true]{border-color:var(--c);background:var(--card)}
-.trip li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 6px 11px 34px;border-bottom:1px solid var(--line)}
-.trip li.here{font-weight:700}
-.trip li.here::after{width:19px;height:19px;margin-top:-9.5px;left:5px;background:var(--c)}
+.trip li{border-bottom:1px solid var(--line)}
+.trip .r{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:13px 6px 13px 0;font-size:17px;line-height:1.25}
+.trip button.r{cursor:pointer}
+.trip button.r:hover{background:var(--card)}
+.trip li.here,.trip li.dest{font-weight:700}
+.trip li.here::after,.trip li.dest::after{width:19px;height:19px;margin-top:-9.5px;left:5px;background:var(--c)}
+.trip li.after .r{color:var(--soft)}
+.trip li.after .tm{opacity:.6}
+.trip .tag{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:6px;background:var(--c);color:#fff;font:700 12px/1.3 "Source Sans 3",sans-serif;vertical-align:2px}
+.hintc{color:var(--soft);font-size:15px;margin:-2px 0 6px}
+.arr{margin-top:16px;padding-top:14px;border-top:1px solid rgb(255 255 255/.16);font-size:17px;color:#dcdcdc}
+.arr b{color:#fff}
+.next button i{display:block;font-style:normal;font-size:13px;font-weight:700;margin-top:2px}
+.card small.down{color:#fff;font-weight:600;margin-top:2px}
 .trip .tm{font:800 19px/1 "Fira Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cards{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
 .card{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;border:0;border-left:6px solid var(--c);border-radius:14px;background:var(--panel);color:#fff;padding:14px 16px 14px 14px;cursor:pointer}
@@ -120,7 +131,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
     <div class="head"><button id="toHome" class="back" type="button" aria-label="Retour à mes arrêts">‹</button><span id="hFlag"></span><div><b id="hStop"></b><span id="hDir"></span></div><button id="remove" class="chg" type="button">Retirer</button></div>
     <div id="panel" class="panel" aria-live="polite"></div>
     <div id="nextWrap"><h2>Passages suivants</h2><div id="nextList" class="next"></div></div>
-    <div id="tripWrap"><h2 id="tripH">Arrêts suivants</h2><ol id="trip" class="route trip"></ol></div>
+    <div id="tripWrap"><h2 id="tripH">Arrêts suivants</h2><p id="tripHint" class="hintc"></p><ol id="trip" class="route trip"></ol></div>
     <div id="warn"></div>
     <footer><span id="status"></span> Horaires théoriques du guide TILT, valable du 1<sup>er</sup> septembre 2026 au 2 juillet 2027 (vacances zone B). Temps réel : application Pysae.</footer>
   </section>
@@ -154,7 +165,7 @@ const store = {get(k,d){try{const v=localStorage.getItem('nextbus.'+k);return v?
 const DIRS = {};
 D.trips.forEach(t => { (DIRS[t.l] ||= []).includes(t.v) || DIRS[t.l].push(t.v); });
 // ordered stops of a line+direction that have at least one departure
-function stopsOf(l, v) {
+function stopsOf(l, v, all) {
   const trips = D.trips.filter(t => t.l === l && t.v === v).sort((a, b) => b.x.length - a.x.length);
   const order = [], dep = new Set();
   for (const t of trips) {
@@ -165,7 +176,7 @@ function stopsOf(l, v) {
       if (i < t.x.length - 2) dep.add(s);
     }
   }
-  return order.filter(s => dep.has(s));
+  return all ? order : order.filter(s => dep.has(s));
 }
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -180,6 +191,10 @@ function runs(t, d) {
   return true;
 }
 const skipped = (t, i, d) => t.m && d.getDay() === 1 && t.m.includes(i / 2);
+function arrival(t, i, to, d) {
+  for (let j = i + 2; j < t.x.length; j += 2) if (t.x[j] === to && !skipped(t, j, d)) return t.x[j + 1];
+  return -1;
+}
 function departures(c, from, want) {
   const out = [], base = new Date(from.getFullYear(), from.getMonth(), from.getDate());
   const nowMin = from.getHours() * 60 + from.getMinutes();
@@ -191,7 +206,9 @@ function departures(c, from, want) {
         if (t.x[i] !== c.s || skipped(t, i, d)) continue;
         const m = t.x[i + 1];
         if (k === 0 && m < nowMin) continue;
-        day.push({t, i, m, k, date: d, ts: k * 1440 + m - nowMin});
+        const arr = c.to == null ? null : arrival(t, i, c.to, d);
+        if (arr === -1) continue;   // ce bus ne va pas jusqu'à l'arrêt de descente
+        day.push({t, i, m, k, date: d, ts: k * 1440 + m - nowMin, arr});
       }
     }
     out.push(...day.sort((a, b) => a.m - b.m));
@@ -254,7 +271,7 @@ function renderHome() {
       const big = x.ts < 1 ? 'À quai' : h ? `${h}<em>h</em>${String(m).padStart(2,'0')}` : `${m}<em>min</em>`;
       when = `<span class="when"><strong>${big}</strong><small>à ${hhmm(x.m)}</small></span>`;
     } else if (x) when = `<span class="when"><strong>${hhmm(x.m)}</strong><small>${esc(dayWord(x))}</small></span>`;
-    return `<li><button type="button" class="card" data-n="${n}" style="--c:${LINES[c.l][0]}">${flag(c.l, true)}<span><b>${esc(D.stops[c.s])}</b><small>vers ${esc(c.v)}</small></span>${when}</button></li>`;
+    return `<li><button type="button" class="card" data-n="${n}" style="--c:${LINES[c.l][0]}">${flag(c.l, true)}<span><b>${esc(D.stops[c.s])}</b><small>vers ${esc(c.v)}</small>${c.to != null ? `<small class="down">↓ ${esc(D.stops[c.to])}${x ? ' à ' + hhmm(x.arr) : ''}</small>` : ''}</span>${when}</button></li>`;
   }).join('');
   $('hStatus').textContent = statusText(now);
 }
@@ -282,16 +299,37 @@ function renderDetail() {
   } else {
     $('panel').innerHTML = `<div class="lbl">Prochain passage ${esc(dayWord(first))}</div><div class="cd">${hhmm(first.m)}</div><div class="at">Plus de bus aujourd'hui</div>`;
   }
+  if (first && cur.to != null) {
+    const dur = first.arr - first.m;
+    $('panel').insertAdjacentHTML('beforeend', `<div class="arr">Arrivée à <b>${esc(D.stops[cur.to])}</b> à <b>${hhmm(first.arr)}</b> · ${dur} min de trajet</div>`);
+  }
   $('nextWrap').hidden = deps.length < 2;
   $('nextList').innerHTML = deps.map((x, n) =>
-    `<button type="button" data-n="${n}" aria-pressed="${n === sel}"><b>${hhmm(x.m)}</b><small>${n === 0 ? 'prochain' : x.k ? esc(x.k === 1 ? 'demain' : DAYS[x.date.getDay()]) : x.ts < 60 ? x.ts + ' min' : Math.floor(x.ts / 60) + ' h ' + String(x.ts % 60).padStart(2,'0')}</small></button>`).join('');
+    `<button type="button" data-n="${n}" aria-pressed="${n === sel}"><b>${hhmm(x.m)}</b><small>${n === 0 ? 'prochain' : x.k ? esc(x.k === 1 ? 'demain' : DAYS[x.date.getDay()]) : x.ts < 60 ? x.ts + ' min' : Math.floor(x.ts / 60) + ' h ' + String(x.ts % 60).padStart(2,'0')}</small>${x.arr != null ? `<i>↓ ${hhmm(x.arr)}</i>` : ''}</button>`).join('');
   const x = deps[sel];
   $('tripWrap').hidden = !x;
   if (x) {
     $('tripH').textContent = sel === 0 ? 'Arrêts suivants de ce bus' : `Arrêts suivants du bus de ${hhmm(x.m)}`;
-    const rows = [];
-    for (let i = x.i; i < x.t.x.length; i += 2) if (!skipped(x.t, i, x.date)) rows.push(`<li${i === x.i ? ' class="here"' : ''}><span>${esc(D.stops[x.t.x[i]])}</span><span class="tm">${hhmm(x.t.x[i + 1])}</span></li>`);
+    $('tripHint').textContent = cur.to == null ? 'Touche l’arrêt où tu descends pour voir ton heure d’arrivée.' : 'Touche un autre arrêt pour changer ta descente, ou le même pour l’enlever.';
+    // les arrêts de ce bus dans l'ordre du trajet, plus ceux de la ligne où il ne passe pas (« — »)
+    const seq = [];
+    for (let i = x.i + 2; i < x.t.x.length; i += 2) if (!skipped(x.t, i, x.date)) seq.push({sid: x.t.x[i], tm: x.t.x[i + 1]});
+    const route = stopsOf(cur.l, cur.v, true), served = new Set(seq.map(r => r.sid));
+    let at = 0;
+    for (const sid of route.slice(route.indexOf(cur.s) + 1)) {
+      const k = seq.findIndex(r => r.sid === sid);
+      if (k >= 0) at = k + 1;
+      else if (!served.has(sid) && sid !== cur.s) { seq.splice(at, 0, {sid, tm: null}); served.add(sid); at++; }
+    }
+    const rows = [`<li class="here"><div class="r"><span>${esc(D.stops[cur.s])}<span class="tag">Montée</span></span><span class="tm">${hhmm(x.m)}</span></div></li>`];
+    let past = false;
+    for (const {sid, tm} of seq) {
+      const dest = sid === cur.to && !past, cls = dest ? 'dest' : past || tm == null ? 'after' : '';
+      rows.push(`<li${cls ? ` class="${cls}"` : ''}><button type="button" class="r" data-s="${sid}"><span>${esc(D.stops[sid])}${dest ? '<span class="tag">Descente</span>' : ''}</span><span class="tm">${tm == null ? '—' : hhmm(tm)}</span></button></li>`);
+      if (dest) past = true;
+    }
     $('trip').innerHTML = rows.join('');
+    if (seq.some(r => r.tm == null)) $('tripHint').textContent += ' « — » : ce bus ne s’y arrête pas.';
   }
   const s = iso(now);
   $('status').textContent = statusText(now);
@@ -318,6 +356,12 @@ $('remove').addEventListener('click', () => {
   if ($('remove').classList.contains('armed')) { disarm(); favs = favs.filter(f => !same(f, cur)); save(); showHome(); return; }
   $('remove').classList.add('armed'); $('remove').textContent = 'Confirmer';
   armTimer = setTimeout(disarm, 4000);
+});
+$('trip').addEventListener('click', e => {
+  const b = e.target.closest('button[data-s]'); if (!b) return;
+  const s = +b.dataset.s;
+  if (cur.to === s) delete cur.to; else cur.to = s;
+  save(); sel = 0; renderDetail();
 });
 $('nextList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.n; renderDetail(); } });
 function tick() {
