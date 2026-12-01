@@ -51,7 +51,7 @@ for t in raw:
         h, m = map(int, hm.split(':'))
         if (t['line'], n, hm) in MONDAY_SKIP: mon.append(len(out) // 2)
         out += [sid(name), h * 60 + m]
-    tr = {'l': t['line'], 'd': t['days'].replace('H', ''), 'x': out}
+    tr = {'l': t['line'], 'v': t['to'], 'd': t['days'].replace('H', ''), 'x': out}
     if 'H' in t['days']: tr['H'] = 1
     if t['line'] == 'C': tr['s'] = 1
     if t['line'] == 'G': tr['s'] = 1; tr['nx'] = 1; tr['h'] = 'LTC (près de l’IUT)'
