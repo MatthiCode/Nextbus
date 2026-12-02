@@ -171,7 +171,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
     <div class="bar"><button id="nearBack" class="back" type="button" aria-label="Retour">‹</button><h1>Autour de moi</h1></div>
     <p id="nearMsg" class="nearmsg" aria-live="polite"></p>
     <ul id="nearList" class="near"></ul>
-    <p class="hint" style="margin-top:14px">Distances à vol d'oiseau, temps de marche estimé. Positions des arrêts : © les contributeurs d'OpenStreetMap. Ta position n'est envoyée nulle part.</p>
+    <p class="hint" style="margin-top:14px">Distances à vol d'oiseau, temps de marche estimé. Positions des arrêts : © les contributeurs d'OpenStreetMap. Ta position reste sur ton téléphone.</p>
   </section>
 
   <section id="vProfile" hidden>
@@ -413,7 +413,52 @@ $('linesBack').addEventListener('click', showHome);
 $('add').addEventListener('click', showLines);
 
 // ---- arrêt le plus proche (GPS) ----
-const GEO = D.geo || {};
+// positions des arrêts : intégrées à data.js si disponibles, sinon téléchargées une fois depuis
+// OpenStreetMap pour toute la zone du Trégor (ta position n'est pas envoyée), puis gardées en mémoire
+let GEO = D.geo || (store.get('geo', null) || {}).g || {};
+const OVERPASS = 'https://overpass-api.de/api/interpreter';
+const AREA = '48.55,-3.95,48.86,-3.25';
+const gnorm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[-'’/.,]/g, ' ')
+  .split(/\s+/).map(w => ({saint: 'st', sainte: 'ste', rond: 'rd', point: 'pt', carrefour: 'carr', boulevard: 'bd', avenue: 'av', za: 'zone'}[w] ?? w))
+  .filter(w => w && !['la', 'le', 'les', 'de', 'du', 'des', 'd', 'l', 'et'].includes(w)).join(' ');
+function matchStops(nodes) {
+  const by = new Map(), add = (k, p) => { if (k) (by.get(k) || by.set(k, []).get(k)).push(p); };
+  for (const e of nodes) {
+    const n = e.tags && e.tags.name; if (!n) continue;
+    const p = [e.lat, e.lon], keys = new Set([gnorm(n), ...n.split(/\s[-–]\s|:/).map(gnorm)]);
+    keys.forEach(k => add(k, p));
+  }
+  const cl = pts => { const out = []; for (const p of pts) { const c = out.find(c => meters(c[0][0], c[0][1], p[0], p[1]) < 350); c ? c.push(p) : out.push([p]); } return out; };
+  const cands = {};
+  D.stops.forEach((name, i) => { const pts = by.get(gnorm(name)); if (pts) cands[i] = cl(pts); });
+  const nb = {};
+  for (const t of D.trips) { const ids = t.x.filter((_, k) => k % 2 === 0); ids.forEach((a, k) => { const b = ids[k + 1]; if (b != null && a !== b) { (nb[a] ||= new Set()).add(b); (nb[b] ||= new Set()).add(a); } }); }
+  const ctr = c => [c.reduce((s, p) => s + p[0], 0) / c.length, c.reduce((s, p) => s + p[1], 0) / c.length];
+  const pos = {};
+  for (const i in cands) if (cands[i].length === 1) pos[i] = cands[i][0];
+  for (let r = 0; r < 4; r++) for (const i in cands) {
+    if (cands[i].length === 1) continue;
+    const ref = [...(nb[i] || [])].filter(j => pos[j]).map(j => ctr(pos[j])); if (!ref.length) continue;
+    const d = c => Math.min(...ref.map(q => meters(ctr(c)[0], ctr(c)[1], q[0], q[1])));
+    pos[i] = cands[i].reduce((a, b) => d(a) <= d(b) ? a : b);
+  }
+  const geo = {};
+  for (const i in pos) {
+    const ref = [...(nb[i] || [])].filter(j => pos[j]).map(j => ctr(pos[j]));
+    const c = ctr(pos[i]);
+    if (ref.length && Math.min(...ref.map(q => meters(c[0], c[1], q[0], q[1]))) > 6000) continue;
+    geo[i] = pos[i].slice(0, 4);
+  }
+  return geo;
+}
+async function loadGeo() {
+  const q = `[out:json][timeout:60];(node["highway"="bus_stop"](${AREA});node["public_transport"="platform"]["bus"="yes"](${AREA}););out body;`;
+  const r = await fetch(OVERPASS, {method: 'POST', body: new URLSearchParams({data: q})});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const geo = matchStops((await r.json()).elements || []);
+  if (!Object.keys(geo).length) throw new Error('aucun arrêt reconnu');
+  GEO = geo; store.set('geo', {g: geo, t: Date.now()});
+}
 const COMBOS = {};   // arrêt -> [[ligne, direction], ...] qui y prennent des voyageurs
 for (const l of ORDER) for (const v of DIRS[l] || []) for (const sid of stopsOf(l, v)) (COMBOS[sid] ||= []).push([l, v]);
 function meters(a, b, c, d) {
@@ -424,9 +469,12 @@ let nearFrom = 'vHome', watchTimer = 0;
 function showNear(from) {
   nearFrom = from; $('nearList').innerHTML = ''; show('vNear');
   if (!navigator.geolocation) { $('nearMsg').textContent = 'Ton navigateur ne donne pas accès à la position.'; return; }
-  if (!Object.keys(GEO).length) { $('nearMsg').textContent = 'Les positions des arrêts ne sont pas encore disponibles.'; return; }
-  $('nearMsg').textContent = 'Recherche de ta position…';
-  navigator.geolocation.getCurrentPosition(pos => renderNear(pos.coords), err => {
+  const needGeo = !Object.keys(GEO).length;
+  $('nearMsg').textContent = needGeo ? 'Première utilisation : téléchargement des arrêts du Trégor…' : 'Recherche de ta position…';
+  const geoReady = needGeo ? loadGeo() : Promise.resolve();
+  navigator.geolocation.getCurrentPosition(pos => geoReady.then(() => renderNear(pos.coords), () => {
+    $('nearMsg').textContent = 'Impossible de télécharger les positions des arrêts (connexion ?). Réessaie dans un moment.';
+  }), err => {
     $('nearMsg').textContent = err.code === 1
       ? 'Localisation refusée. Autorise la position pour ce site dans les réglages de ton navigateur, puis réessaie.'
       : 'Position introuvable pour le moment. Vérifie que le GPS est activé et réessaie.';
@@ -456,7 +504,6 @@ function renderNear(c) {
   }).join('');
 }
 document.querySelectorAll('[data-gps]').forEach(b => {
-  b.hidden = !Object.keys(GEO).length;   // bouton masqué tant que data.js n'a pas les positions des arrêts
   b.addEventListener('click', () => showNear(visible('vLines') ? 'vLines' : 'vHome'));
 });
 $('nearBack').addEventListener('click', () => nearFrom === 'vLines' ? showLines() : showHome());
