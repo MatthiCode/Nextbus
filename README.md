@@ -30,7 +30,9 @@ et le fond de plan « Plan IGN » de la Géoplateforme de l'IGN, libre et sans c
   n'est pas mise à jour en journée, d'où le choix du JSON.
 - Page des arrêts d'une ligne : les bus qui roulent dans ce sens sont placés sur le tracé, entre le dernier
   arrêt passé et le prochain (en direct ou estimé) ; en bas, « Bus en circulation » donne le trajet complet de
-  chaque bus avec ses heures (arrêts passés en gris). Toucher un bus sur le tracé ouvre son trajet.
+  chaque bus avec ses heures (arrêts passés en gris). Toucher un bus sur le tracé ouvre son trajet. Tout en
+  bas, une carte montre uniquement le tracé de ce bus (morceaux du tracé officiel entre ses arrêts), ses arrêts
+  et sa position ; sans bus en circulation, le trajet de la ligne dans ce sens.
 - Carte (« Voir les bus sur la carte ») : tracé officiel de la ligne, ses arrêts, et les bus en circulation.
   Le flux ne publie pas la position GPS des véhicules : chaque bus est placé sur le tracé entre le dernier
   arrêt passé et le prochain, au prorata du temps (heures en direct si la course est suivie, sinon horaires).
