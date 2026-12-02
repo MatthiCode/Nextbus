@@ -9,4 +9,7 @@ WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 cp "$PDF" "$WORK/b.pdf"
 (cd "$WORK" && pdftoppm -r 110 -png b.pdf pg && python3 "$ROOT/tools/build.py" "$ROOT/tools" raw.json > /dev/null)
 python3 "$ROOT/tools/finalize.py" "$WORK/raw.json" "$ROOT/data.js"
-if [ -n "${2:-}" ]; then python3 "$ROOT/tools/geo_gtfs.py" "$(realpath "$2")" "$ROOT/data.js"; fi
+if [ -n "${2:-}" ]; then
+  python3 "$ROOT/tools/geo_gtfs.py" "$(realpath "$2")" "$ROOT/data.js"
+  python3 "$ROOT/tools/gtfs_lines.py" "$(realpath "$2")" "$ROOT/data.js"   # lignes du marché (M)
+fi

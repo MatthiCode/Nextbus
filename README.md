@@ -49,8 +49,11 @@ et le fond de plan « Plan IGN » de la Géoplateforme de l'IGN, libre et sans c
   un jour de classe, lignes D/E PRO du lundi au vendredi, arrêts non desservis à Trégastel le lundi (marché),
   ligne 30 ne circulant pas les 25/12 et 01/01.
 
-Lignes incluses : A, B, C, D, E, F, G, 30 et Le Macareux. Non incluses : lignes M (horaires dans un guide
-séparé), Allô TILT (à la demande), arrêts « sur réservation » de la ligne B (pas d'heure dans le guide).
+Lignes incluses : A, B, C, D, E, F, G, 30, Le Macareux et les lignes du marché « M » (Penvénan, Trédrez-Locquémeau,
+Rospez et Lanvellec ⇄ Lannion le jeudi, Lanvellec ⇄ Plouaret un mardi sur deux). Ces dernières ne sont pas dans
+le guide : arrêts, horaires et dates exactes de circulation viennent des données officielles GTFS
+(`tools/gtfs_lines.py`), qui ne couvrent qu'à partir du 26 novembre 2026. Non incluses : Allô TILT (à la demande),
+arrêts « sur réservation » de la ligne B (pas d'heure dans le guide).
 
 ## Données
 
@@ -62,7 +65,8 @@ tools/regen.sh BrochureTILT-hiver2627.pdf dossier_gtfs_dezippe
 
 Le second argument (GTFS TILT dézippé, https://www.korrigo.bzh/ftp/OPENDATA/TILT.gtfs.zip) ajoute, via
 `tools/geo_gtfs.py`, la position des arrêts (`geo`), la correspondance avec les identifiants d'arrêts du flux
-temps réel (`gs`) et le tracé simplifié de chaque ligne (`sh`).
+temps réel (`gs`) et le tracé simplifié de chaque ligne (`sh`). Puis `tools/gtfs_lines.py` ajoute les lignes du marché
+(courses avec leurs dates exactes `dt`, nouveaux arrêts nommés avec leur commune quand le nom est générique).
 
 `tools/build.py` lit les tableaux (positions du texte + couleur des cellules), `tools/finalize.py`
 normalise les noms d'arrêts et applique les règles des légendes. Le calendrier des vacances et des

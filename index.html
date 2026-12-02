@@ -361,9 +361,19 @@ const LINES = {
   F: ['#f6c900', 'F', 'Parking Kermaria ⇄ Ampère', 'Un aller le matin, un retour le soir'],
   G: ['#7465a8', 'G', 'Gare ⇄ LTC (près de l’IUT)', 'Le dimanche soir en période scolaire'],
   '30': ['#1fa0c8', '30', 'Lannion ⇄ Morlaix', 'Via Plestin-les-Grèves et Locquirec'],
-  MAC: ['#e4532a', 'Mac', 'Le Macareux', 'Trégastel ⇄ Perros-Guirec ⇄ Louannec']
+  MAC: ['#e4532a', 'Mac', 'Le Macareux', 'Trégastel ⇄ Perros-Guirec ⇄ Louannec'],
+  // lignes du marché (données officielles GTFS, absentes du guide) : un aller le matin, un retour vers midi
+  MPEN: ['#71c7ad', 'M', 'Penvénan ⇄ Lannion', 'Le jeudi, via Trévou-Tréguignec, Trélévern et Louannec', 'Ligne M Penvénan'],
+  MTRE: ['#71c7ad', 'M', 'Trédrez-Locquémeau ⇄ Lannion', 'Le jeudi, via Ploumilliau et Ploulec’h', 'Ligne M Trédrez'],
+  MROS: ['#71c7ad', 'M', 'Rospez ⇄ Lannion', 'Le jeudi', 'Ligne M Rospez'],
+  MLAN: ['#71c7ad', 'M', 'Lanvellec ⇄ Lannion', 'Un jeudi sur deux, via Plouaret et Ploubezre', 'Ligne M Lanvellec'],
+  MPLO: ['#71c7ad', 'M', 'Lanvellec ⇄ Plouaret', 'Un mardi sur deux (marché de Plouaret)', 'Ligne M Plouaret']
 };
-const ORDER = ['A', 'B', 'C', 'D', 'E', 'F', 'G', '30', 'MAC'];
+const ORDER = ['A', 'B', 'C', 'D', 'E', 'F', 'G', '30', 'MAC', 'MPEN', 'MTRE', 'MROS', 'MLAN', 'MPLO'];
+const MARKET = ['MPEN', 'MTRE', 'MROS', 'MLAN', 'MPLO'];
+const DARK = new Set(['F', ...MARKET]);   // couleurs claires : texte foncé
+const lineName = l => l === 'MAC' ? 'Le Macareux' : LINES[l][4] || 'Ligne ' + LINES[l][1];
+const dk = l => DARK.has(l) ? ' dk' : '';
 const VALID = ['2026-09-01', '2027-07-02'];
 const VACATIONS = [['2026-10-17','2026-11-01'],['2026-12-19','2027-01-03'],['2027-02-20','2027-03-07'],['2027-04-17','2027-05-02'],['2027-05-07','2027-05-07']];
 const HOLIDAYS = ['2026-11-01','2026-11-11','2026-12-25','2027-01-01','2027-03-29','2027-05-01','2027-05-06','2027-05-08','2027-05-17','2027-07-14'];
@@ -397,6 +407,7 @@ const isHoliday = d => HOLIDAYS.includes(iso(d));
 const isSchool = d => { const s = iso(d); return s >= VALID[0] && s <= VALID[1] && !VACATIONS.some(([a, b]) => s >= a && s <= b); };
 function runs(t, d) {
   const s = iso(d), dow = d.getDay() || 7, hol = isHoliday(d);
+  if (t.dt) return t.dt.includes(s);   // dates exactes (lignes du marché, d'après le GTFS)
   if (t.l === '30' && (s.endsWith('-12-25') || s.endsWith('-01-01'))) return false;
   if (hol ? !t.H : !t.d.includes(dow)) return false;
   if (t.s && !isSchool(t.nx ? addDays(d, 1) : d)) return false;
@@ -412,7 +423,7 @@ const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTi
 // ---- temps réel : flux GTFS-RT officiel (version JSON, mise à jour chaque minute) ----
 // il donne, pour chaque course en cours, l'heure prévue à ses prochains arrêts (pas la position GPS des bus)
 const RT_URL = 'https://www.korrigo.bzh/ftp/OPENDATA/gtfsrt/TILT.GtfsRt.json';
-const RT_LINE = {'Le Macareux': 'MAC'};
+const RT_LINE = {'Le Macareux': ['MAC'], 'Marché': ['MPEN', 'MTRE', 'MROS', 'MLAN', 'MPLO']};
 const RT = {live: new Map(), ok: false, err: false, at: 0, busy: false};
 // live : course -> {p: Map(position dans x -> heure prévue en s), d: retard au prochain arrêt (s), f: position du prochain arrêt}
 async function pollRT() {
@@ -436,7 +447,7 @@ function readRT(feed) {
     const tu = e.trip_update;
     if (!tu || e.is_deleted || !tu.trip) continue;
     if (tu.timestamp && nowS - tu.timestamp > 1200) continue;   // prévision vieille de plus de 20 min
-    const l = RT_LINE[tu.trip.route_id] || tu.trip.route_id, ups = [];
+    const want = RT_LINE[tu.trip.route_id] || [tu.trip.route_id], ups = [];
     for (const u of tu.stop_time_update || []) {
       const s = D.gs[u.stop_id], ev = u.departure && u.departure.time ? u.departure : u.arrival;
       if (s == null || !ev || !ev.time) continue;
@@ -446,7 +457,7 @@ function readRT(feed) {
     // la course du guide qui passe à ces arrêts aux mêmes heures théoriques (± 2 min)
     let best = null, score = 0, posOf = null;
     for (const t of today) {
-      if (t.l !== l) continue;
+      if (!want.includes(t.l)) continue;
       const pos = [];
       let from = 0;
       for (const u of ups) {
@@ -509,7 +520,7 @@ function rtText() {
 }
 
 const hhmm = m => `${String(Math.floor(m / 60)).padStart(2,'0')}:${String(m % 60).padStart(2,'0')}`;
-const flag = (l, big) => `<span class="flag${big ? ' big' : ''}${l === 'F' ? ' dk' : ''}" style="background:${LINES[l][0]}">${LINES[l][1]}</span>`;
+const flag = (l, big) => `<span class="flag${big ? ' big' : ''}${dk(l)}" style="background:${LINES[l][0]}">${LINES[l][1]}</span>`;
 const fmtDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 const dayWord = x => x.k === 0 ? "aujourd'hui" : x.k === 1 ? 'demain' : fmtDate(x.date);
 
@@ -528,6 +539,7 @@ function show(v) {
 const visible = id => !$(id).hidden;
 function showLines() {
   $('lineList').innerHTML = ORDER.filter(l => DIRS[l]).map(l =>
+    (l === MARKET[0] ? '<li class="sec"><h2>Lignes du marché</h2></li>' : '') +
     `<li><button type="button" data-l="${l}">${flag(l, true)}<span><b>${esc(LINES[l][2])}</b><small>${esc(LINES[l][3])}</small></span></button></li>`).join('');
   $('linesBack').hidden = !favs.length;
   show('vLines');
@@ -536,7 +548,7 @@ function showStops(l, v) {
   pickLine = l; pickDir = v || DIRS[l][0];
   document.documentElement.style.setProperty('--c', LINES[l][0]);
   $('stopsFlag').innerHTML = flag(l);
-  $('stopsTitle').textContent = l === 'MAC' ? 'Le Macareux' : 'Ligne ' + LINES[l][1];
+  $('stopsTitle').textContent = lineName(l);
   $('seg').hidden = DIRS[l].length < 2;
   $('seg').innerHTML = DIRS[l].map(d => `<button type="button" data-v="${esc(d)}" aria-pressed="${d === pickDir}">vers ${esc(d)}</button>`).join('');
   openRuns.clear(); tmSel = null; tmKey = '';
@@ -550,7 +562,7 @@ function busRow(b, k) {
   const nx = clock(b.next.at), first = D.stops[b.t.x[0]];
   const where = b.start ? `Au départ <b>${esc(deN(first))}</b> à ${nx}` : `Prochain arrêt : <b>${esc(D.stops[b.next.s])}</b> à ${nx}`;
   const st = b.live ? `<small class="on">${DOT}en direct · ${lateShort({dl: b.dl})}</small>` : '<small>position estimée d’après les horaires</small>';
-  return `<li class="busrow"><span class="bus${b.live ? ' live' : ''}${b.t.l === 'F' ? ' dk' : ''}" style="--c:${LINES[b.t.l][0]}">${LINES[b.t.l][1]}</span><button type="button" class="bx" data-k="${k}">${where}${st}</button></li>`;
+  return `<li class="busrow"><span class="bus${b.live ? ' live' : ''}${dk(b.t.l)}" style="--c:${LINES[b.t.l][0]}">${LINES[b.t.l][1]}</span><button type="button" class="bx" data-k="${k}">${where}${st}</button></li>`;
 }
 function renderStops() {
   const l = pickLine, v = pickDir, now = new Date();
@@ -650,7 +662,7 @@ function renderTripMap() {
     // bus : celui du tracé en avant, les autres de la même direction plus pâles
     const seen = new Set();
     for (const b of stopBusList) {
-      const mine = b.t === t, html = `<span class="bus${b.live ? ' live' : ''}${mine ? '' : ' other'}${l === 'F' ? ' dk' : ''}" style="--c:${col}">${LINES[l][1]}</span>`;
+      const mine = b.t === t, html = `<span class="bus${b.live ? ' live' : ''}${mine ? '' : ' other'}${dk(l)}" style="--c:${col}">${LINES[l][1]}</span>`;
       let m = tmMarkers.get(b.t);
       if (!m) { m = L.marker(b.ll, {icon: L.divIcon({className: '', html, iconSize: [32, 32], iconAnchor: [16, 16]}), zIndexOffset: mine ? 1000 : 500, keyboard: false}).addTo(tmBus); m._html = html; tmMarkers.set(b.t, m); }
       else { m.setLatLng(b.ll); if (m._html !== html) { m.setIcon(L.divIcon({className: '', html, iconSize: [32, 32], iconAnchor: [16, 16]})); m._html = html; m.setZIndexOffset(mine ? 1000 : 500); } }
@@ -1084,7 +1096,7 @@ function addTiles(L, m) {
 function showMap() {
   show('vMap');
   $('mFlag').innerHTML = flag(cur.l, true);
-  $('mTitle').textContent = cur.l === 'MAC' ? 'Le Macareux' : 'Ligne ' + LINES[cur.l][1];
+  $('mTitle').textContent = lineName(cur.l);
   $('mapMsg').textContent = '';
   fitDone = false; userMoved = false;
   renderBuses();
@@ -1137,7 +1149,7 @@ function renderBuses() {
     drawLine();
     const seen = new Set(), col = LINES[cur.l][0];
     for (const b of list) {
-      const cls = `bus${b.live ? ' live' : ''}${b.t.v !== cur.v ? ' other' : ''}${cur.l === 'F' ? ' dk' : ''}`;
+      const cls = `bus${b.live ? ' live' : ''}${b.t.v !== cur.v ? ' other' : ''}${dk(cur.l)}`;
       const html = `<span class="${cls}" style="--c:${col}">${LINES[cur.l][1]}</span>`;
       const {nx, st} = busText(b);
       let m = busMarkers.get(b.t);
@@ -1378,7 +1390,7 @@ async function runPlan() {
       } else {
         if (prevArr != null) { const wait = Math.round((l.dep - prevArr) / 60); if (wait > 0) rows.push(`<li><span class="ic">⏱</span><span>Correspondance : ${wait} min d'attente</span></li>`); }
         const nStops = (l.j - l.i) / 2, lm = Math.round(l.d / 60);
-        rows.push(`<li><span class="ic">${flag(l.t.l)}</span><span><b>${l.t.l === 'MAC' ? 'Le Macareux' : 'Ligne ' + LINES[l.t.l][1]}</b> vers ${esc(l.t.v)}${l.live ? ` <small>${DOT}en direct${lm ? ' · ' + lateShort({dl: l.d}) : ''}</small>` : ''}
+        rows.push(`<li><span class="ic">${flag(l.t.l)}</span><span><b>${esc(lineName(l.t.l))}</b> vers ${esc(l.t.v)}${l.live ? ` <small>${DOT}en direct${lm ? ' · ' + lateShort({dl: l.d}) : ''}</small>` : ''}
           <small>Monte à <b>${esc(D.stops[l.from])}</b> à <span class="tm">${clock(l.dep)}</span></small>
           <small>Descends à <b>${esc(D.stops[l.to])}</b> à <span class="tm">${clock(l.arr)}</span> · ${nStops} arrêt${nStops > 1 ? 's' : ''}</small></span></li>`);
         prevArr = l.arr;
@@ -1390,7 +1402,7 @@ async function runPlan() {
       <div class="sub">${go} · ${nT ? nT + ' correspondance' + (nT > 1 ? 's' : '') : 'direct'}${live ? ` · ${DOT}en direct` : ''}${r.arrive === best && n ? ' · arrive le plus tôt' : ''}</div>
       <div class="chips">${chips}</div></summary>
       <ol class="legs">${rows.join('')}</ol>
-      <button type="button" class="chg follow" data-n="${n}">Suivre le ${first.t.l === 'MAC' ? 'Macareux' : 'bus ' + LINES[first.t.l][1]} depuis ${esc(D.stops[first.from])}</button>
+      <button type="button" class="chg follow" data-n="${n}">Suivre ${first.t.l === 'MAC' ? 'le Macareux' : esc(lineName(first.t.l).replace(/^Ligne /, 'le bus '))} depuis ${esc(D.stops[first.from])}</button>
     </details></li>`;
   });
   const open = [...$('planList').querySelectorAll('details')].map(x => x.open);
