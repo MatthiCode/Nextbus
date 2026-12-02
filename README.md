@@ -1,11 +1,13 @@
 # Prochain bus — TILT Lannion-Trégor
 
 Petite app web minimaliste qui affiche les prochains passages à un arrêt du réseau TILT,
-à partir des horaires théoriques du guide « hiver 2026-2027 » (valable du 1er septembre 2026 au 2 juillet 2027).
+à partir des horaires théoriques du guide « hiver 2026-2027 » (valable du 1er septembre 2026 au 2 juillet 2027),
+corrigés en direct par le flux temps réel officiel quand il est disponible.
 
 Le logo TILT (`tilt-logo-*.png`) est extrait de la couverture du guide.
 
-Ouvrir `index.html` dans un navigateur (aucun serveur ni dépendance nécessaire).
+Ouvrir `index.html` dans un navigateur (aucun serveur nécessaire ; la carte charge Leaflet depuis cdnjs
+et le fond de plan CARTO / OpenStreetMap).
 
 - L'écran d'accueil liste tous tes arrêts enregistrés, chacun avec le temps restant et l'heure du prochain passage.
 - « + Ajouter » : on choisit la ligne, puis la direction et l'arrêt (la liste est mémorisée dans le navigateur).
@@ -19,6 +21,16 @@ Ouvrir `index.html` dans un navigateur (aucun serveur ni dépendance nécessaire
   estimé, lien d'itinéraire à pied) et le prochain bus de chaque ligne. Les positions des arrêts sont
   celles des données officielles TILT (GTFS publié sur transport.data.gouv.fr), intégrées à `data.js` par
   `tools/geo_gtfs.py` : tout se calcule dans le téléphone, la position de l'utilisateur n'est envoyée nulle part.
+- Temps réel : toutes les 30 s, l'app lit le flux GTFS-RT officiel de TILT (version JSON,
+  `https://www.korrigo.bzh/ftp/OPENDATA/gtfsrt/TILT.GtfsRt.json`, mise à jour chaque minute, publiée par la
+  Région Bretagne sur transport.data.gouv.fr). Il donne l'heure prévue de chaque course en cours à ses prochains
+  arrêts ; l'app retrouve la course du guide correspondante (même ligne, mêmes arrêts aux mêmes heures
+  théoriques à ± 2 min) et affiche l'heure corrigée avec un point vert « en direct » et le retard. Sans flux
+  (hors connexion, course non suivie), elle affiche l'horaire théorique. La version `.pb` du même flux
+  n'est pas mise à jour en journée, d'où le choix du JSON.
+- Carte (« Voir les bus sur la carte ») : tracé officiel de la ligne, ses arrêts, et les bus en circulation.
+  Le flux ne publie pas la position GPS des véhicules : chaque bus est placé sur le tracé entre le dernier
+  arrêt passé et le prochain, au prorata du temps (heures en direct si la course est suivie, sinon horaires).
 - Tient compte des jours (L-V, samedi, dimanche), des jours fériés et des vacances scolaires zone B :
   ligne C et courses « période scolaire » uniquement en période scolaire, ligne G le dimanche soir avant
   un jour de classe, lignes D/E PRO du lundi au vendredi, arrêts non desservis à Trégastel le lundi (marché),
@@ -32,8 +44,12 @@ séparé), Allô TILT (à la demande), arrêts « sur réservation » de la lign
 `data.js` est généré à partir du PDF :
 
 ```sh
-tools/regen.sh BrochureTILT-hiver2627.pdf
+tools/regen.sh BrochureTILT-hiver2627.pdf dossier_gtfs_dezippe
 ```
+
+Le second argument (GTFS TILT dézippé, https://www.korrigo.bzh/ftp/OPENDATA/TILT.gtfs.zip) ajoute, via
+`tools/geo_gtfs.py`, la position des arrêts (`geo`), la correspondance avec les identifiants d'arrêts du flux
+temps réel (`gs`) et le tracé simplifié de chaque ligne (`sh`).
 
 `tools/build.py` lit les tableaux (positions du texte + couleur des cellules), `tools/finalize.py`
 normalise les noms d'arrêts et applique les règles des légendes. Le calendrier des vacances et des

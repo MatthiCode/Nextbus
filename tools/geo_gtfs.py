@@ -1,4 +1,4 @@
-"""Add official stop coordinates to data.js from the TILT GTFS feed.
+"""Add official stop coordinates, GTFS stop ids and line shapes to data.js from the TILT GTFS feed.
 
 Usage: python3 tools/geo_gtfs.py path/to/gtfs_dir data.js
 
@@ -7,6 +7,9 @@ GTFS: https://transport.data.gouv.fr/datasets/tilt-lannion-tregor-communaute
 A stop of data.js is matched to the GTFS stops that carry the same name AND are
 served by one of the same lines, which separates homonyms ("Mairie", "Église"...).
 All matching poles are kept (one per side of the road), up to 4.
+Writes data['geo'] {stop: [[lat, lon], ...]}, data['gs'] {gtfs_stop_id: stop} (to read the real-time
+feed) and data['sh'] {line: [shape, ...]}, each shape a flat list of lat/lon in 1e-5 degrees, the first
+point absolute and the next ones as deltas, simplified to about 8 m.
 """
 import csv, json, math, re, sys, unicodedata, difflib, collections, os
 
@@ -66,7 +69,7 @@ for i, name in enumerate(names):
     for key in keys:
         ids = [sid for sid in by_name[key] if lines_at[sid] & our_lines[i]]
         if ids:
-            geo[i] = [(float(stops[s]['stop_lat']), float(stops[s]['stop_lon'])) for s in ids]
+            geo[i] = [(float(stops[s]['stop_lat']), float(stops[s]['stop_lon']), s) for s in ids]
             how[i] = stops[ids[0]]['stop_name']
             break
 
@@ -80,11 +83,47 @@ for i, pts in geo.items():
         ref = [geo[j][0] for j in nb[i] if j in geo and j != i]
         if ref: geo[i] = min(groups, key=lambda g: min(dist(g[0], r) for r in ref))
 
-out = {str(i): [[round(a, 6), round(b, 6)] for a, b in pts[:4]] for i, pts in geo.items()}
+out = {str(i): [[round(p[0], 6), round(p[1], 6)] for p in pts[:4]] for i, pts in geo.items()}
+gs = {p[2]: i for i, pts in geo.items() for p in pts}
 missing = [n for i, n in enumerate(names) if i not in geo]
 fuzzy = {names[i]: how[i] for i in how if norm(ALIAS.get(names[i], names[i])) != norm(how[i])}
 print(f'{len(out)}/{len(names)} arrêts placés', file=sys.stderr)
 if fuzzy: print('noms rapprochés :', fuzzy, file=sys.stderr)
 if missing: print('sans position :', missing, file=sys.stderr)
 data['geo'] = out
+data['gs'] = gs
+
+# line shapes, simplified (Douglas-Peucker), identical ones dropped
+def simplify(pts, tol=8.0):
+    if len(pts) < 3: return pts
+    lat0 = math.radians(pts[0][0]); k = 6371000 * math.pi / 180
+    xy = [(p[1] * k * math.cos(lat0), p[0] * k) for p in pts]
+    keep, stack = {0, len(pts) - 1}, [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop(); (x1, y1), (x2, y2) = xy[a], xy[b]
+        L = math.hypot(x2 - x1, y2 - y1) or 1e-9; best, at = 0, -1
+        for i in range(a + 1, b):
+            x, y = xy[i]
+            d = abs((x2 - x1) * (y1 - y) - (x1 - x) * (y2 - y1)) / L if L > 1e-6 else math.hypot(x - x1, y - y1)
+            if d > best: best, at = d, i
+        if best > tol: keep.add(at); stack += [(a, at), (at, b)]
+    return [pts[i] for i in sorted(keep)]
+pts = collections.defaultdict(list)
+for r in rd('shapes.txt'):
+    pts[r['shape_id']].append((int(r['shape_pt_sequence']), float(r['shape_pt_lat']), float(r['shape_pt_lon'])))
+shape_line = {}
+for t in rd('trips.txt'):
+    shape_line[t['shape_id']] = ROUTE_TO_LINE.get(t['route_id'], t['route_id'])
+known = {t['l'] for t in trips}
+sh = collections.defaultdict(list)
+for sid in sorted(pts):
+    line = shape_line.get(sid)
+    if line not in known: continue
+    seq = [(a, b) for _, a, b in sorted(pts[sid])]
+    flat, prev = [], (0, 0)
+    for a, b in simplify(seq):
+        q = (round(a * 1e5), round(b * 1e5)); flat += [q[0] - prev[0], q[1] - prev[1]]; prev = q
+    if flat not in sh[line]: sh[line].append(flat)
+data['sh'] = dict(sh)
+print('tracés :', {l: len(v) for l, v in sh.items()}, sum(len(f) for v in sh.values() for f in v) // 2, 'points', file=sys.stderr)
 open(DATA, 'w').write(prefix + 'window.TILT=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')

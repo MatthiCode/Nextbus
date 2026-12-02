@@ -17,7 +17,7 @@
    COLOUR white ground, charcoal #262626 panel, TILT red #d0112b accent, each line's own colour for its route
    TYPE Fira Sans Condensed 800 + Source Sans 3
    LAYOUT one column max 560px, three screens: lines -> stops -> home */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1d1d1d,#f1f1f1);--soft:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e8e8e8,#2c2c2c);--card:light-dark(#f4f4f4,#1f1f1f);--panel:#262626;--red:#d0112b;--c:#d0112b}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1d1d1d,#f1f1f1);--soft:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e8e8e8,#2c2c2c);--card:light-dark(#f4f4f4,#1f1f1f);--panel:#262626;--red:#d0112b;--c:#d0112b;--live:light-dark(#12813b,#45d47c)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -138,8 +138,37 @@ h2{font:700 15px/1.2 "Source Sans 3",system-ui,sans-serif;color:var(--soft);marg
 .empty-home{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--soft)}
 #remove.armed{background:var(--red);border-color:var(--red);color:#fff}
 footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
+/* temps réel + carte */
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--live);margin-right:5px;vertical-align:1px;animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.dot,.bus.live::after{animation:none!important}}
+.panel .dot,.card .dot{background:#5fe08f}
+.lv{margin-top:8px;font-size:16px;font-weight:600;color:#5fe08f}
+.lv.th{color:#bdbdbd;font-weight:400}
+.card small .late{color:#ffb4a8}
+.next button b{white-space:nowrap}
+.next button b .dot{width:7px;height:7px;vertical-align:3px}
+.mapbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px;font-weight:700;font-size:16px;cursor:pointer}
+.mapbtn:hover{border-color:var(--c)}
+.map{position:relative;height:min(60vh,520px);min-height:300px;border-radius:14px;overflow:hidden;background:var(--card);margin-top:4px;z-index:0}
+.map .leaflet-container{background:var(--card);font:14px/1.35 "Source Sans 3",system-ui,sans-serif}
+.locate{position:absolute;z-index:1000;right:10px;bottom:26px;width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);color:var(--ink);box-shadow:0 1px 5px rgb(0 0 0/.3);display:grid;place-items:center;cursor:pointer}
+.bus{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;border:3px solid #fff;box-shadow:0 1px 5px rgb(0 0 0/.45);font:800 14px/1 "Fira Sans Condensed",sans-serif}
+.bus.dk{color:#1d1d1d}
+.bus.other{opacity:.55}
+.bus.live::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid var(--c);animation:ring 1.8s ease-out infinite}
+@keyframes ring{from{transform:scale(.7);opacity:.9}to{transform:scale(1.35);opacity:0}}
+.buses{list-style:none;margin:10px 0 0;padding:0}
+.buses .opt{width:100%;display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 2px;text-align:left;cursor:pointer;font-size:16px}
+.buses .opt:hover{background:var(--card)}
+.buses .opt>span:not(.flag){flex:1;min-width:0}
+.buses .opt small{display:block;color:var(--soft);font-size:13px}
+.buses .opt em{font-style:normal;font-weight:700;font-size:14px;white-space:nowrap;color:var(--soft)}
+.buses .opt em.on{color:var(--live)}
+.legend{color:var(--soft);font-size:13px;margin:10px 0 0}
 .warn{background:#fff3cd;color:#5c4400;padding:10px 12px;border-radius:10px;margin-top:14px;font-size:15px}
 </style>
+<style>/* Leaflet 1.9.4 (BSD-2-Clause) */.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0;}.leaflet-container{overflow:hidden;}.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none;}.leaflet-tile::selection{background:transparent;}.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast;}.leaflet-safari .leaflet-tile-container{width:1600px;height:1600px;-webkit-transform-origin:0 0;}.leaflet-marker-icon,.leaflet-marker-shadow{display:block;}.leaflet-container .leaflet-overlay-pane svg{max-width:none !important;max-height:none !important;}.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img,.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-image-layer,.leaflet-container .leaflet-tile{max-width:none !important;max-height:none !important;width:auto;padding:0;}.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter;}.leaflet-container.leaflet-touch-zoom{-ms-touch-action:pan-x pan-y;touch-action:pan-x pan-y;}.leaflet-container.leaflet-touch-drag{-ms-touch-action:pinch-zoom;touch-action:none;touch-action:pinch-zoom;}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{-ms-touch-action:none;touch-action:none;}.leaflet-container{-webkit-tap-highlight-color:transparent;}.leaflet-container a{-webkit-tap-highlight-color:rgba(51,181,229,0.4);}.leaflet-tile{filter:inherit;visibility:hidden;}.leaflet-tile-loaded{visibility:inherit;}.leaflet-zoom-box{width:0;height:0;-moz-box-sizing:border-box;box-sizing:border-box;z-index:800;}.leaflet-overlay-pane svg{-moz-user-select:none;}.leaflet-pane{z-index:400;}.leaflet-tile-pane{z-index:200;}.leaflet-overlay-pane{z-index:400;}.leaflet-shadow-pane{z-index:500;}.leaflet-marker-pane{z-index:600;}.leaflet-tooltip-pane{z-index:650;}.leaflet-popup-pane{z-index:700;}.leaflet-map-pane canvas{z-index:100;}.leaflet-map-pane svg{z-index:200;}.leaflet-vml-shape{width:1px;height:1px;}.lvml{behavior:url(#default#VML);display:inline-block;position:absolute;}.leaflet-control{position:relative;z-index:800;pointer-events:visiblePainted;pointer-events:auto;}.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none;}.leaflet-top{top:0;}.leaflet-right{right:0;}.leaflet-bottom{bottom:0;}.leaflet-left{left:0;}.leaflet-control{float:left;clear:both;}.leaflet-right .leaflet-control{float:right;}.leaflet-top .leaflet-control{margin-top:10px;}.leaflet-bottom .leaflet-control{margin-bottom:10px;}.leaflet-left .leaflet-control{margin-left:10px;}.leaflet-right .leaflet-control{margin-right:10px;}.leaflet-fade-anim .leaflet-popup{opacity:0;-webkit-transition:opacity 0.2s linear;-moz-transition:opacity 0.2s linear;transition:opacity 0.2s linear;}.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1;}.leaflet-zoom-animated{-webkit-transform-origin:0 0;-ms-transform-origin:0 0;transform-origin:0 0;}svg.leaflet-zoom-animated{will-change:transform;}.leaflet-zoom-anim .leaflet-zoom-animated{-webkit-transition:-webkit-transform 0.25s cubic-bezier(0,0,0.25,1);-moz-transition:-moz-transform 0.25s cubic-bezier(0,0,0.25,1);transition:transform 0.25s cubic-bezier(0,0,0.25,1);}.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{-webkit-transition:none;-moz-transition:none;transition:none;}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden;}.leaflet-interactive{cursor:pointer;}.leaflet-grab{cursor:-webkit-grab;cursor:-moz-grab;cursor:grab;}.leaflet-crosshair,.leaflet-crosshair .leaflet-interactive{cursor:crosshair;}.leaflet-popup-pane,.leaflet-control{cursor:auto;}.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-grab .leaflet-interactive,.leaflet-dragging .leaflet-marker-draggable{cursor:move;cursor:-webkit-grabbing;cursor:-moz-grabbing;cursor:grabbing;}.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-image-layer,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none;}.leaflet-marker-icon.leaflet-interactive,.leaflet-image-layer.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto;}.leaflet-container{background:#ddd;outline-offset:1px;}.leaflet-container a{color:#0078A8;}.leaflet-zoom-box{border:2px dotted #38f;background:rgba(255,255,255,0.5);}.leaflet-container{font-family:"Helvetica Neue",Arial,Helvetica,sans-serif;font-size:12px;font-size:0.75rem;line-height:1.5;}.leaflet-bar{box-shadow:0 1px 5px rgba(0,0,0,0.65);border-radius:4px;}.leaflet-bar a{background-color:#fff;border-bottom:1px solid #ccc;width:26px;height:26px;line-height:26px;display:block;text-align:center;text-decoration:none;color:black;}.leaflet-bar a,.leaflet-control-layers-toggle{background-position:50% 50%;background-repeat:no-repeat;display:block;}.leaflet-bar a:hover,.leaflet-bar a:focus{background-color:#f4f4f4;}.leaflet-bar a:first-child{border-top-left-radius:4px;border-top-right-radius:4px;}.leaflet-bar a:last-child{border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-bottom:none;}.leaflet-bar a.leaflet-disabled{cursor:default;background-color:#f4f4f4;color:#bbb;}.leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px;}.leaflet-touch .leaflet-bar a:first-child{border-top-left-radius:2px;border-top-right-radius:2px;}.leaflet-touch .leaflet-bar a:last-child{border-bottom-left-radius:2px;border-bottom-right-radius:2px;}.leaflet-control-zoom-in,.leaflet-control-zoom-out{font:bold 18px 'Lucida Console',Monaco,monospace;text-indent:1px;}.leaflet-touch .leaflet-control-zoom-in,.leaflet-touch .leaflet-control-zoom-out{font-size:22px;}.leaflet-control-layers{box-shadow:0 1px 5px rgba(0,0,0,0.4);background:#fff;border-radius:5px;}.leaflet-control-layers-toggle{background-image:url(images/layers.png);width:36px;height:36px;}.leaflet-retina .leaflet-control-layers-toggle{background-image:url(images/layers-2x.png);background-size:26px 26px;}.leaflet-touch .leaflet-control-layers-toggle{width:44px;height:44px;}.leaflet-control-layers .leaflet-control-layers-list,.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none;}.leaflet-control-layers-expanded .leaflet-control-layers-list{display:block;position:relative;}.leaflet-control-layers-expanded{padding:6px 10px 6px 6px;color:#333;background:#fff;}.leaflet-control-layers-scrollbar{overflow-y:scroll;overflow-x:hidden;padding-right:5px;}.leaflet-control-layers-selector{margin-top:2px;position:relative;top:1px;}.leaflet-control-layers label{display:block;font-size:13px;font-size:1.08333em;}.leaflet-control-layers-separator{height:0;border-top:1px solid #ddd;margin:5px -10px 5px -6px;}.leaflet-default-icon-path{background-image:url(images/marker-icon.png);}.leaflet-container .leaflet-control-attribution{background:#fff;background:rgba(255,255,255,0.8);margin:0;}.leaflet-control-attribution,.leaflet-control-scale-line{padding:0 5px;color:#333;line-height:1.4;}.leaflet-control-attribution a{text-decoration:none;}.leaflet-control-attribution a:hover,.leaflet-control-attribution a:focus{text-decoration:underline;}.leaflet-attribution-flag{display:inline !important;vertical-align:baseline !important;width:1em;height:0.6669em;}.leaflet-left .leaflet-control-scale{margin-left:5px;}.leaflet-bottom .leaflet-control-scale{margin-bottom:5px;}.leaflet-control-scale-line{border:2px solid #777;border-top:none;line-height:1.1;padding:2px 5px 1px;white-space:nowrap;-moz-box-sizing:border-box;box-sizing:border-box;background:rgba(255,255,255,0.8);text-shadow:1px 1px #fff;}.leaflet-control-scale-line:not(:first-child){border-top:2px solid #777;border-bottom:none;margin-top:-2px;}.leaflet-control-scale-line:not(:first-child):not(:last-child){border-bottom:2px solid #777;}.leaflet-touch .leaflet-control-attribution,.leaflet-touch .leaflet-control-layers,.leaflet-touch .leaflet-bar{box-shadow:none;}.leaflet-touch .leaflet-control-layers,.leaflet-touch .leaflet-bar{border:2px solid rgba(0,0,0,0.2);background-clip:padding-box;}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px;}.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:12px;}.leaflet-popup-content{margin:13px 24px 13px 20px;line-height:1.3;font-size:13px;font-size:1.08333em;min-height:1px;}.leaflet-popup-content p{margin:17px 0;margin:1.3em 0;}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none;}.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);transform:rotate(45deg);}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:white;color:#333;box-shadow:0 3px 14px rgba(0,0,0,0.4);}.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;color:#757575;text-decoration:none;background:transparent;}.leaflet-container a.leaflet-popup-close-button:hover,.leaflet-container a.leaflet-popup-close-button:focus{color:#585858;}.leaflet-popup-scrolled{overflow:auto;}.leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom:1;}.leaflet-oldie .leaflet-popup-tip{width:24px;margin:0 auto;-ms-filter:"progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678,M12=0.70710678,M21=-0.70710678,M22=0.70710678)";filter:progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678,M12=0.70710678,M21=-0.70710678,M22=0.70710678);}.leaflet-oldie .leaflet-control-zoom,.leaflet-oldie .leaflet-control-layers,.leaflet-oldie .leaflet-popup-content-wrapper,.leaflet-oldie .leaflet-popup-tip{border:1px solid #999;}.leaflet-div-icon{background:#fff;border:1px solid #666;}.leaflet-tooltip{position:absolute;padding:6px;background-color:#fff;border:1px solid #fff;border-radius:3px;color:#222;white-space:nowrap;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,0.4);}.leaflet-tooltip.leaflet-interactive{cursor:pointer;pointer-events:auto;}.leaflet-tooltip-top:before,.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{position:absolute;pointer-events:none;border:6px solid transparent;background:transparent;content:"";}.leaflet-tooltip-bottom{margin-top:6px;}.leaflet-tooltip-top{margin-top:-6px;}.leaflet-tooltip-bottom:before,.leaflet-tooltip-top:before{left:50%;margin-left:-6px;}.leaflet-tooltip-top:before{bottom:0;margin-bottom:-12px;border-top-color:#fff;}.leaflet-tooltip-bottom:before{top:0;margin-top:-12px;margin-left:-6px;border-bottom-color:#fff;}.leaflet-tooltip-left{margin-left:-6px;}.leaflet-tooltip-right{margin-left:6px;}.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{top:50%;margin-top:-6px;}.leaflet-tooltip-left:before{right:0;margin-right:-12px;border-left-color:#fff;}.leaflet-tooltip-right:before{left:0;margin-left:-12px;border-right-color:#fff;}</style>
 </head>
 <body>
 <div class="wrap">
@@ -164,7 +193,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
     <ul id="cards" class="cards"></ul>
     <button id="add" class="addbtn" type="button">+ Ajouter un arrêt</button>
     <p id="homeHint" class="hint" style="margin-top:12px">Touche un arrêt pour voir le détail du trajet.</p>
-    <footer><span id="hStatus"></span> Horaires théoriques du guide TILT (1<sup>er</sup> sept. 2026 – 2 juil. 2027, vacances zone B). Temps réel : application Pysae.</footer>
+    <footer><span id="hStatus"></span> <span class="rt"></span> Horaires du guide TILT (1<sup>er</sup> sept. 2026 – 2 juil. 2027, vacances zone B).</footer>
   </section>
 
   <section id="vNear" hidden>
@@ -172,6 +201,15 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
     <p id="nearMsg" class="nearmsg" aria-live="polite"></p>
     <ul id="nearList" class="near"></ul>
     <p class="hint" style="margin-top:14px">Distances à vol d'oiseau, temps de marche estimé. Positions des arrêts : données officielles TILT (transport.data.gouv.fr). Ta position reste sur ton téléphone.</p>
+  </section>
+
+  <section id="vMap" hidden>
+    <div class="bar"><button id="mapBack" class="back" type="button" aria-label="Retour">‹</button><span id="mFlag"></span><h1 id="mTitle"></h1></div>
+    <div id="map" class="map"><button id="locate" class="locate" type="button" aria-label="Ma position" title="Ma position"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
+    <p id="mapMsg" class="nearmsg" aria-live="polite"></p>
+    <h2>Bus en circulation</h2>
+    <ul id="busList" class="buses"></ul>
+    <p class="legend"><i class="dot"></i>En direct : position calculée avec les heures de passage en temps réel du flux officiel TILT. Sans point vert : position estimée d'après les horaires. Le flux officiel ne publie pas la position GPS des bus, la position est donc approximative.</p>
   </section>
 
   <section id="vProfile" hidden>
@@ -193,10 +231,11 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
   <section id="vDetail" hidden>
     <div class="head"><button id="toHome" class="back" type="button" aria-label="Retour à mes arrêts">‹</button><span id="hFlag"></span><div><b id="hStop"></b><span id="hDir"></span></div><button id="remove" class="chg" type="button">Retirer</button></div>
     <div id="panel" class="panel" aria-live="polite"></div>
+    <button id="toMap" class="mapbtn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M15 4.5 9 2.4 3 4.6v17l6-2.2 6 2.1 6-2.2v-17zM10 4.6l4 1.4v13.4l-4-1.4z"/></svg>Voir les bus sur la carte</button>
     <div id="nextWrap"><h2>Passages suivants</h2><div id="nextList" class="next"></div></div>
     <div id="tripWrap"><h2 id="tripH">Arrêts suivants</h2><p id="tripHint" class="hintc"></p><ol id="trip" class="route trip"></ol></div>
     <div id="warn"></div>
-    <footer><span id="status"></span> Horaires théoriques du guide TILT, valable du 1<sup>er</sup> septembre 2026 au 2 juillet 2027 (vacances zone B). Temps réel : application Pysae.</footer>
+    <footer><span id="status"></span> <span class="rt"></span> Horaires du guide TILT, valable du 1<sup>er</sup> septembre 2026 au 2 juillet 2027 (vacances zone B).</footer>
   </section>
 </div>
 <script src="data.js"></script>
@@ -254,29 +293,109 @@ function runs(t, d) {
   return true;
 }
 const skipped = (t, i, d) => t.m && d.getDay() === 1 && t.m.includes(i / 2);
-function arrival(t, i, to, d) {
-  for (let j = i + 2; j < t.x.length; j += 2) if (t.x[j] === to && !skipped(t, j, d)) return t.x[j + 1];
+function arrivalPos(t, i, to, d) {
+  for (let j = i + 2; j < t.x.length; j += 2) if (t.x[j] === to && !skipped(t, j, d)) return j;
   return -1;
 }
+const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000;
+
+// ---- temps réel : flux GTFS-RT officiel (version JSON, mise à jour chaque minute) ----
+// il donne, pour chaque course en cours, l'heure prévue à ses prochains arrêts (pas la position GPS des bus)
+const RT_URL = 'https://www.korrigo.bzh/ftp/OPENDATA/gtfsrt/TILT.GtfsRt.json';
+const RT_LINE = {'Le Macareux': 'MAC'};
+const RT = {live: new Map(), ok: false, err: false, at: 0, busy: false};
+// live : course -> {p: Map(position dans x -> heure prévue en s), d: retard au prochain arrêt (s), f: position du prochain arrêt}
+async function pollRT() {
+  if (RT.busy || document.hidden || !D.gs) return;
+  RT.busy = true;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(RT_URL + '?t=' + Date.now(), {cache: 'no-store', signal: ctl.signal});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    readRT(await r.json());
+    RT.ok = true; RT.err = false; RT.at = Date.now();
+  } catch (e) {
+    RT.err = true;
+    if (Date.now() - RT.at > 300000) { RT.live = new Map(); RT.ok = false; }   // plus de 5 min sans nouvelles : on oublie
+  } finally { clearTimeout(timer); RT.busy = false; tick(); }
+}
+function readRT(feed) {
+  const now = new Date(), nowS = now.getTime() / 1000, m0 = midnight(now), live = new Map(), when = new Map();
+  const today = D.trips.filter(t => runs(t, now));
+  for (const e of feed.entity || []) {
+    const tu = e.trip_update;
+    if (!tu || e.is_deleted || !tu.trip) continue;
+    if (tu.timestamp && nowS - tu.timestamp > 1200) continue;   // prévision vieille de plus de 20 min
+    const l = RT_LINE[tu.trip.route_id] || tu.trip.route_id, ups = [];
+    for (const u of tu.stop_time_update || []) {
+      const s = D.gs[u.stop_id], ev = u.departure && u.departure.time ? u.departure : u.arrival;
+      if (s == null || !ev || !ev.time) continue;
+      ups.push({s, at: ev.time, sm: (ev.time - (ev.delay || 0) - m0) / 60});
+    }
+    if (!ups.length) continue;
+    // la course du guide qui passe à ces arrêts aux mêmes heures théoriques (± 2 min)
+    let best = null, score = 0, posOf = null;
+    for (const t of today) {
+      if (t.l !== l) continue;
+      const pos = [];
+      let from = 0;
+      for (const u of ups) {
+        for (let i = from; i < t.x.length; i += 2) if (t.x[i] === u.s && Math.abs(t.x[i + 1] - u.sm) <= 2) { pos.push([i, u.at]); from = i + 2; break; }
+      }
+      if (pos.length > score) { score = pos.length; best = t; posOf = pos; }
+    }
+    if (!best || score < Math.min(2, ups.length)) continue;
+    const ts = tu.timestamp || 0;
+    if (when.has(best) && when.get(best) > ts) continue;
+    const p = new Map(posOf), f = posOf[0][0];
+    live.set(best, {p, f, d: posOf[0][1] - (m0 + best.x[f + 1] * 60)});
+    when.set(best, ts);
+  }
+  RT.live = live;
+}
+// heure prévue (s) d'une course à une position ; null si le bus y est déjà passé
+function eta(t, i, m0, today) {
+  const sched = m0 + t.x[i + 1] * 60, L = today && RT.live.get(t);
+  if (!L) return {at: sched, live: false, d: 0};
+  if (i < L.f) return null;
+  const at = L.p.has(i) ? L.p.get(i) : sched + L.d;
+  return {at, live: true, d: at - sched};
+}
 function departures(c, from, want) {
-  const out = [], base = new Date(from.getFullYear(), from.getMonth(), from.getDate());
-  const nowMin = from.getHours() * 60 + from.getMinutes();
+  const out = [], base = new Date(from.getFullYear(), from.getMonth(), from.getDate()), nowS = from.getTime() / 1000;
   for (let k = 0; k < 8 && out.length < want; k++) {
-    const d = addDays(base, k), day = [];
+    const d = addDays(base, k), m0 = d.getTime() / 1000, day = [];
     for (const t of D.trips) {
       if (t.l !== c.l || t.v !== c.v || !runs(t, d)) continue;
       for (let i = 0; i < t.x.length - 2; i += 2) {
         if (t.x[i] !== c.s || skipped(t, i, d)) continue;
-        const m = t.x[i + 1];
-        if (k === 0 && m < nowMin) continue;
-        const arr = c.to == null ? null : arrival(t, i, c.to, d);
-        if (arr === -1) continue;   // ce bus ne va pas jusqu'à l'arrêt de descente
-        day.push({t, i, m, k, date: d, ts: k * 1440 + m - nowMin, arr});
+        const q = eta(t, i, m0, k === 0);
+        if (!q || q.at < nowS - 30) continue;
+        let arr = null;
+        if (c.to != null) {
+          const j = arrivalPos(t, i, c.to, d);
+          if (j < 0) continue;   // ce bus ne va pas jusqu'à l'arrêt de descente
+          const qa = eta(t, j, m0, k === 0);
+          arr = Math.round(((qa ? qa.at : m0 + t.x[j + 1] * 60) - m0) / 60);
+        }
+        day.push({t, i, k, date: d, at: q.at, m: Math.round((q.at - m0) / 60), sm: t.x[i + 1], live: q.live, dl: q.d,
+          ts: Math.max(0, Math.ceil((q.at - nowS) / 60)), arr});
       }
     }
-    out.push(...day.sort((a, b) => a.m - b.m));
+    out.push(...day.sort((a, b) => a.at - b.at));
   }
   return out.slice(0, want);
+}
+const lateMin = x => Math.round(x.dl / 60);
+const lateShort = x => { const m = lateMin(x); return m > 0 ? `+${m} min` : m < 0 ? `${m} min` : "à l'heure"; };
+function lateLong(x) {
+  const m = lateMin(x);
+  return m > 0 ? `${m} min de retard (prévu à ${hhmm(x.sm)})` : m < 0 ? `${-m} min d'avance (prévu à ${hhmm(x.sm)})` : "à l'heure";
+}
+const DOT = '<i class="dot" aria-hidden="true"></i>';
+function rtText() {
+  if (RT.ok) { const d = new Date(RT.at); return `Temps réel : flux officiel TILT, lu à ${hhmm(d.getHours() * 60 + d.getMinutes())}.`; }
+  return RT.err ? 'Temps réel indisponible pour le moment : horaires théoriques.' : 'Temps réel : connexion…';
 }
 
 const hhmm = m => `${String(Math.floor(m / 60)).padStart(2,'0')}:${String(m % 60).padStart(2,'0')}`;
@@ -293,7 +412,7 @@ let cur = null, pickLine = null, pickDir = null, sel = 0, deps = [];
 const save = () => store.set('favs', favs);
 
 function show(v) {
-  for (const id of ['vLines', 'vStops', 'vHome', 'vDetail', 'vProfile', 'vNear']) $(id).hidden = id !== v;
+  for (const id of ['vLines', 'vStops', 'vHome', 'vDetail', 'vProfile', 'vNear', 'vMap']) $(id).hidden = id !== v;
   window.scrollTo(0, 0);
 }
 const visible = id => !$(id).hidden;
@@ -332,11 +451,12 @@ function renderHome() {
     if (x && x.k === 0) {
       const h = Math.floor(x.ts / 60), m = x.ts % 60;
       const big = x.ts < 1 ? 'À quai' : h ? `${h}<em>h</em>${String(m).padStart(2,'0')}` : `${m}<em>min</em>`;
-      when = `<span class="when"><strong>${big}</strong><small>à ${hhmm(x.m)}</small></span>`;
+      when = `<span class="when"><strong>${big}</strong><small>${x.live ? DOT : ''}à ${hhmm(x.m)}${x.live && lateMin(x) ? ` <span class="late">${lateShort(x)}</span>` : ''}</small></span>`;
     } else if (x) when = `<span class="when"><strong>${hhmm(x.m)}</strong><small>${esc(dayWord(x))}</small></span>`;
     return `<li><button type="button" class="card" data-n="${n}" style="--c:${LINES[c.l][0]}">${flag(c.l, true)}<span><b>${esc(D.stops[c.s])}</b><small>vers ${esc(c.v)}</small>${c.to != null ? `<small class="down">↓ ${esc(D.stops[c.to])}${x ? ' à ' + hhmm(x.arr) : ''}</small>` : ''}</span>${when}</button></li>`;
   }).join('');
   $('hStatus').textContent = statusText(now);
+  document.querySelectorAll('.rt').forEach(e => e.textContent = rtText());
   renderMe();
 }
 function showDetail(c) {
@@ -359,7 +479,9 @@ function renderDetail() {
   } else if (first.k === 0) {
     const h = Math.floor(first.ts / 60), m = first.ts % 60;
     const cd = first.ts < 1 ? 'À quai' : h ? `${h}<small>h</small>${String(m).padStart(2,'0')}` : `${m}<small>min</small>`;
-    $('panel').innerHTML = `<div class="lbl">Prochain passage dans</div><div class="cd">${cd}</div><div class="at">à <b>${hhmm(first.m)}</b></div>`;
+    const lv = first.live ? `<div class="lv">${DOT}En direct · ${lateLong(first)}</div>`
+      : `<div class="lv th">Horaire théorique${RT.ok ? ' : ce bus n’est pas encore suivi en direct' : ''}</div>`;
+    $('panel').innerHTML = `<div class="lbl">Prochain passage dans</div><div class="cd">${cd}</div><div class="at">à <b>${hhmm(first.m)}</b></div>${lv}`;
   } else {
     $('panel').innerHTML = `<div class="lbl">Prochain passage ${esc(dayWord(first))}</div><div class="cd">${hhmm(first.m)}</div><div class="at">Plus de bus aujourd'hui</div>`;
   }
@@ -369,15 +491,19 @@ function renderDetail() {
   }
   $('nextWrap').hidden = deps.length < 2;
   $('nextList').innerHTML = deps.map((x, n) =>
-    `<button type="button" data-n="${n}" aria-pressed="${n === sel}"><b>${hhmm(x.m)}</b><small>${n === 0 ? 'prochain' : x.k ? esc(x.k === 1 ? 'demain' : DAYS[x.date.getDay()]) : x.ts < 60 ? x.ts + ' min' : Math.floor(x.ts / 60) + ' h ' + String(x.ts % 60).padStart(2,'0')}</small>${x.arr != null ? `<i>↓ ${hhmm(x.arr)}</i>` : ''}</button>`).join('');
+    `<button type="button" data-n="${n}" aria-pressed="${n === sel}"><b>${x.live ? DOT : ''}${hhmm(x.m)}</b><small>${n === 0 ? 'prochain' : x.k ? esc(x.k === 1 ? 'demain' : DAYS[x.date.getDay()]) : x.ts < 60 ? x.ts + ' min' : Math.floor(x.ts / 60) + ' h ' + String(x.ts % 60).padStart(2,'0')}</small>${x.arr != null ? `<i>↓ ${hhmm(x.arr)}</i>` : ''}</button>`).join('');
   const x = deps[sel];
   $('tripWrap').hidden = !x;
   if (x) {
-    $('tripH').textContent = sel === 0 ? 'Arrêts suivants de ce bus' : `Arrêts suivants du bus de ${hhmm(x.m)}`;
+    $('tripH').textContent = (sel === 0 ? 'Arrêts suivants de ce bus' : `Arrêts suivants du bus de ${hhmm(x.m)}`) + (x.live ? ' · en direct' : '');
     $('tripHint').textContent = cur.to == null ? 'Touche l’arrêt où tu descends pour voir ton heure d’arrivée.' : 'Touche un autre arrêt pour changer ta descente, ou le même pour l’enlever.';
     // les arrêts de ce bus dans l'ordre du trajet, plus ceux de la ligne où il ne passe pas (« — »)
     const seq = [];
-    for (let i = x.i + 2; i < x.t.x.length; i += 2) if (!skipped(x.t, i, x.date)) seq.push({sid: x.t.x[i], tm: x.t.x[i + 1]});
+    const m0 = x.date.getTime() / 1000;
+    for (let i = x.i + 2; i < x.t.x.length; i += 2) if (!skipped(x.t, i, x.date)) {
+      const q = eta(x.t, i, m0, x.k === 0);
+      seq.push({sid: x.t.x[i], tm: q ? Math.round((q.at - m0) / 60) : x.t.x[i + 1]});
+    }
     const route = stopsOf(cur.l, cur.v, true), served = new Set(seq.map(r => r.sid));
     let at = 0;
     for (const sid of route.slice(route.indexOf(cur.s) + 1)) {
@@ -397,6 +523,7 @@ function renderDetail() {
   }
   const s = iso(now);
   $('status').textContent = statusText(now);
+  document.querySelectorAll('.rt').forEach(e => e.textContent = rtText());
   $('warn').innerHTML = s < VALID[0] || s > VALID[1] ? '<div class="warn">Nous sommes en dehors de la période du guide (1er sept. 2026 – 2 juil. 2027) : les horaires affichés peuvent être faux.</div>' : '';
 }
 
@@ -496,7 +623,9 @@ function showNear(from) {
       : 'Position introuvable pour le moment. Vérifie que le GPS est activé et réessaie.';
   }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
 }
+let lastNear = null;
 function renderNear(c) {
+  lastNear = c;
   const now = new Date();
   const list = Object.entries(GEO).filter(([sid]) => COMBOS[sid]).map(([sid, pts]) => {
     let best = Infinity, at = pts[0];
@@ -512,8 +641,9 @@ function renderNear(c) {
     const opts = COMBOS[sid].map(([l, v]) => [l, v, departures({l, v, s: sid}, now, 1)[0]])
       .sort((a, b) => (a[2] ? a[2].ts : 1e9) - (b[2] ? b[2].ts : 1e9)).map(([l, v, x]) => {
       const when = !x ? '—' : x.k === 0 ? hhmm(x.m) : `${x.k === 1 ? 'demain' : DAYS[x.date.getDay()]} ${hhmm(x.m)}`;
+      const lv = x && x.live ? ` · ${DOT}en direct${lateMin(x) ? ' ' + lateShort(x) : ''}` : '';
       const rel = x && x.k === 0 ? (x.ts < 60 ? `dans ${x.ts} min` : `dans ${Math.floor(x.ts / 60)} h ${String(x.ts % 60).padStart(2, '0')}`) : '';
-      return `<button type="button" class="opt" data-s="${sid}" data-l="${l}" data-v="${esc(v)}">${flag(l)}<span>vers ${esc(v)}${rel ? `<small>${rel}</small>` : ''}</span><em>${esc(when)}</em></button>`;
+      return `<button type="button" class="opt" data-s="${sid}" data-l="${l}" data-v="${esc(v)}">${flag(l)}<span>vers ${esc(v)}${rel ? `<small>${rel}${lv}</small>` : ''}</span><em>${esc(when)}</em></button>`;
     }).join('');
     const maps = `https://www.google.com/maps/dir/?api=1&destination=${at[0]},${at[1]}&travelmode=walking`;
     return `<li><div class="top"><b>${esc(D.stops[sid])}</b><span class="dist">${dist}</span></div><div class="walk">${far ? 'Trop loin pour y aller à pied' : `Environ ${walk} min à pied`} · <a href="${maps}" target="_blank" rel="noopener">Itinéraire</a></div>${opts}</li>`;
@@ -602,16 +732,213 @@ $('trip').addEventListener('click', e => {
   save(); sel = 0; renderDetail();
 });
 $('nextList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.n; renderDetail(); } });
+// ---- carte : tracé de la ligne, arrêts, position estimée des bus ----
+// le flux officiel ne donne pas la position GPS : on place chaque bus sur le tracé de la ligne entre
+// le dernier arrêt passé et le prochain, au prorata du temps (heures en direct si disponibles)
+let map = null, Lf = null, lineLayer = null, busLayer = null, meMarker = null, drawn = '', fitDone = false, leaflet = null;
+const busMarkers = new Map();
+function loadLeaflet() {
+  return leaflet ||= new Promise((ok, ko) => {
+    if (window.L) return ok(window.L);
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    sc.onload = () => window.L ? ok(window.L) : ko(new Error('leaflet'));
+    sc.onerror = () => { leaflet = null; sc.remove(); ko(new Error('leaflet')); };
+    document.head.append(sc);
+  });
+}
+const KX = Math.cos(48.75 * Math.PI / 180) * 111320, KY = 110540;   // mètres par degré dans le Trégor
+const SHAPES = {};
+function shapesOf(l) {
+  return SHAPES[l] ||= ((D.sh || {})[l] || []).map(f => {
+    const ll = [], xy = [], cum = [0];
+    let a = 0, b = 0;
+    for (let k = 0; k < f.length; k += 2) { a += f[k]; b += f[k + 1]; ll.push([a / 1e5, b / 1e5]); xy.push([b / 1e5 * KX, a / 1e5 * KY]); }
+    for (let k = 1; k < xy.length; k++) cum.push(cum[k - 1] + Math.hypot(xy[k][0] - xy[k - 1][0], xy[k][1] - xy[k - 1][1]));
+    return {ll, xy, cum};
+  });
+}
+function proj(sh, lat, lon) {   // point du tracé le plus proche : distance et abscisse (m)
+  const px = lon * KX, py = lat * KY;
+  let best = {d: Infinity, at: 0};
+  for (let k = 1; k < sh.xy.length; k++) {
+    const [x1, y1] = sh.xy[k - 1], dx = sh.xy[k][0] - x1, dy = sh.xy[k][1] - y1, L2 = dx * dx + dy * dy;
+    const u = L2 ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L2)) : 0;
+    const d = Math.hypot(x1 + u * dx - px, y1 + u * dy - py);
+    if (d < best.d) best = {d, at: sh.cum[k - 1] + u * Math.sqrt(L2)};
+  }
+  return best;
+}
+function along(sh, at) {
+  let k = 1;
+  while (k < sh.cum.length - 1 && sh.cum[k] < at) k++;
+  const u = Math.max(0, Math.min(1, (at - sh.cum[k - 1]) / ((sh.cum[k] - sh.cum[k - 1]) || 1))), a = sh.ll[k - 1], b = sh.ll[k];
+  return [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])];
+}
+const stopLL = s => { const p = GEO[s]; return p && p.length ? [p.reduce((x, q) => x + q[0], 0) / p.length, p.reduce((x, q) => x + q[1], 0) / p.length] : null; };
+const SEG = new Map();
+function segment(l, a, b) {   // portion du tracé entre deux arrêts consécutifs
+  const key = l + '|' + a + '|' + b;
+  if (!SEG.has(key)) {
+    let best = null;
+    const A = GEO[a], B = GEO[b];
+    if (A && B) for (const sh of shapesOf(l)) {
+      const pa = A.map(p => proj(sh, p[0], p[1])).reduce((x, y) => x.d <= y.d ? x : y);
+      const pb = B.map(p => proj(sh, p[0], p[1])).reduce((x, y) => x.d <= y.d ? x : y);
+      if (pa.d > 80 || pb.d > 80 || pb.at <= pa.at) continue;
+      const cost = pb.at - pa.at + 4 * (pa.d + pb.d);
+      if (!best || cost < best.cost) best = {sh, a: pa.at, b: pb.at, cost};
+    }
+    SEG.set(key, best);
+  }
+  return SEG.get(key);
+}
+function busAt(l, a, b, u) {
+  const sg = segment(l, a, b);
+  if (sg) return along(sg.sh, sg.a + u * (sg.b - sg.a));
+  const A = stopLL(a), B = stopLL(b);
+  return A && B ? [A[0] + u * (B[0] - A[0]), A[1] + u * (B[1] - A[1])] : A || B;
+}
+function running(l, now) {   // bus de la ligne en circulation et leur position estimée
+  const nowS = now.getTime() / 1000, m0 = midnight(now), out = [];
+  for (const t of D.trips) {
+    if (t.l !== l || !runs(t, now)) continue;
+    const L = RT.live.get(t), pos = [];
+    for (let i = 0; i < t.x.length; i += 2) if (!skipped(t, i, now)) {
+      const sched = m0 + t.x[i + 1] * 60;
+      pos.push({i, s: t.x[i], sched, at: L ? (L.p.has(i) ? L.p.get(i) : sched + L.d) : sched});
+    }
+    if (pos.length < 2) continue;
+    let k;
+    if (L) {
+      k = pos.findIndex(p => p.i >= L.f);
+      if (k < 0 || (k === 0 && pos[0].at - nowS > 600)) continue;
+    } else {
+      k = pos.findIndex(p => p.at > nowS);
+      if (k <= 0) continue;   // pas encore parti, ou arrivé
+    }
+    const b = pos[k], a = pos[k - 1];
+    const u = a ? Math.max(0, Math.min(.95, (nowS - a.at) / ((b.at - a.at) || 1))) : 0;
+    const ll = a ? busAt(l, a.s, b.s, u) : stopLL(b.s);
+    if (ll) out.push({t, ll, next: b, start: !a, live: !!L, dl: L ? b.at - b.sched : 0, last: pos[pos.length - 1]});
+  }
+  return out;
+}
+const darkMode = () => { const th = document.documentElement.dataset.theme; return th ? th === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+function showMap() {
+  show('vMap');
+  $('mFlag').innerHTML = flag(cur.l, true);
+  $('mTitle').textContent = cur.l === 'MAC' ? 'Le Macareux' : 'Ligne ' + LINES[cur.l][1];
+  $('mapMsg').textContent = '';
+  fitDone = false;
+  renderBuses();
+  loadLeaflet().then(L => {
+    Lf = L;
+    if (!map) {
+      map = L.map('map', {zoomSnap: .5, attributionControl: true});
+      map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+      L.tileLayer(`https://{s}.basemaps.cartocdn.com/${darkMode() ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {
+        subdomains: 'abcd', maxZoom: 19,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
+      }).addTo(map);
+      lineLayer = L.layerGroup().addTo(map); busLayer = L.layerGroup().addTo(map);
+    }
+    map.invalidateSize();
+    drawLine(); renderBuses();
+  }, () => {
+    $('mapMsg').textContent = 'La carte n’a pas pu se charger (connexion ?). La liste des bus ci-dessous reste à jour.';
+  });
+}
+function drawLine() {
+  const key = cur.l + '|' + cur.s + '|' + cur.to;
+  if (drawn === key && fitDone) return;
+  const L = Lf, col = LINES[cur.l][0];
+  lineLayer.clearLayers(); busLayer.clearLayers(); busMarkers.clear(); drawn = key;
+  const bounds = [];
+  for (const sh of shapesOf(cur.l)) { L.polyline(sh.ll, {color: col, weight: 5, opacity: .85, interactive: false}).addTo(lineLayer); bounds.push(...sh.ll); }
+  const all = new Set((DIRS[cur.l] || []).flatMap(v => stopsOf(cur.l, v, true)));
+  for (const sid of all) {
+    const ll = stopLL(sid); if (!ll) continue;
+    const mine = sid === cur.s, dest = sid === cur.to;
+    L.circleMarker(ll, {radius: mine || dest ? 8 : 5, color: mine || dest ? '#fff' : col, weight: 3, fillColor: mine || dest ? col : '#fff', fillOpacity: 1})
+      .bindTooltip(esc(D.stops[sid]) + (mine ? ' · ton arrêt' : dest ? ' · descente' : ''), {direction: 'top', offset: [0, -6], permanent: mine})
+      .addTo(lineLayer);
+    if (!bounds.length) bounds.push(ll);
+  }
+  if (bounds.length && !fitDone) { map.fitBounds(bounds, {padding: [18, 18]}); fitDone = true; }
+}
+function busText(b) {
+  const nx = `${b.start ? 'Au départ de' : 'Prochain arrêt :'} ${D.stops[b.next.s]} à ${hhmm(Math.round((b.next.at - midnight(new Date())) / 60))}`;
+  const st = b.live ? `en direct · ${lateShort({dl: b.dl})}` : 'estimé (horaires)';
+  return {nx, st};
+}
+function renderBuses() {
+  if (!cur) return;
+  const now = new Date();
+  const list = running(cur.l, now).sort((a, b) => (a.t.v !== cur.v) - (b.t.v !== cur.v) || a.next.at - b.next.at);
+  if (map && Lf && lineLayer) {
+    drawLine();
+    const seen = new Set(), col = LINES[cur.l][0];
+    for (const b of list) {
+      const cls = `bus${b.live ? ' live' : ''}${b.t.v !== cur.v ? ' other' : ''}${cur.l === 'F' ? ' dk' : ''}`;
+      const html = `<span class="${cls}" style="--c:${col}">${LINES[cur.l][1]}</span>`;
+      const {nx, st} = busText(b);
+      let m = busMarkers.get(b.t);
+      if (!m) {
+        m = Lf.marker(b.ll, {icon: Lf.divIcon({className: '', html, iconSize: [32, 32], iconAnchor: [16, 16]}), zIndexOffset: 1000, keyboard: false}).addTo(busLayer);
+        m._html = html;
+        busMarkers.set(b.t, m);
+      } else m.setLatLng(b.ll);
+      if (m._html !== html) { m.setIcon(Lf.divIcon({className: '', html, iconSize: [32, 32], iconAnchor: [16, 16]})); m._html = html; }
+      const pop = `<b>Vers ${esc(b.t.v)}</b><br>${esc(nx)}<br>${esc(st)}`;
+      if (m.getPopup()) m.setPopupContent(pop); else m.bindPopup(pop);
+      seen.add(b.t);
+    }
+    for (const [t, m] of busMarkers) if (!seen.has(t)) { busLayer.removeLayer(m); busMarkers.delete(t); }
+  }
+  $('busList').innerHTML = list.length ? list.map((b, n) => {
+    const {nx, st} = busText(b);
+    return `<li><button type="button" class="opt" data-n="${n}">${flag(cur.l)}<span>vers ${esc(b.t.v)}<small>${esc(nx)}</small></span><em class="${b.live ? 'on' : ''}">${b.live ? DOT : ''}${esc(st)}</em></button></li>`;
+  }).join('') : `<li class="nearmsg">Aucun bus de cette ligne en circulation en ce moment.</li>`;
+  renderBuses.list = list;
+}
+$('toMap').addEventListener('click', showMap);
+$('mapBack').addEventListener('click', () => { show('vDetail'); renderDetail(); });
+$('busList').addEventListener('click', e => {
+  const b = e.target.closest('button.opt'); if (!b || !map) return;
+  const bus = (renderBuses.list || [])[+b.dataset.n]; if (!bus) return;
+  map.setView(bus.ll, Math.max(map.getZoom(), 15));
+  const m = busMarkers.get(bus.t); if (m) m.openPopup();
+  $('map').scrollIntoView({behavior: 'smooth', block: 'center'});
+});
+$('locate').addEventListener('click', () => {
+  if (!navigator.geolocation) { $('mapMsg').textContent = 'Ton navigateur ne donne pas accès à la position.'; return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    if (!map) return;
+    const ll = [pos.coords.latitude, pos.coords.longitude];
+    if (!meMarker) meMarker = Lf.circleMarker(ll, {radius: 8, color: '#fff', weight: 3, fillColor: '#2a7de1', fillOpacity: 1}).bindTooltip('Toi').addTo(map);
+    else meMarker.setLatLng(ll);
+    map.setView(ll, Math.max(map.getZoom(), 15));
+  }, err => {
+    $('mapMsg').textContent = err.code === 1 ? 'Localisation refusée. Autorise la position pour ce site, puis réessaie.' : 'Position introuvable pour le moment.';
+  }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
+});
+
 function tick() {
   if (visible('vHome')) renderHome();
+  if (visible('vNear') && lastNear) renderNear(lastNear);
+  if (visible('vMap')) renderBuses();
   if (visible('vDetail')) {
     const t = deps[sel]; renderDetail();
     if (t) { const n = deps.findIndex(d => d.t === t.t && d.k === t.k); if (n !== sel) { sel = n < 0 ? 0 : n; renderDetail(); } }
   }
 }
 showHome();
+pollRT();
 setInterval(tick, 15000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+setInterval(pollRT, 30000);
+setInterval(() => { if (visible('vMap') && !document.hidden) renderBuses(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); pollRT(); } });
 }
 </script>
 </body>
