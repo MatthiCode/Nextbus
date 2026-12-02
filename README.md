@@ -28,6 +28,9 @@ et le fond de plan « Plan IGN » de la Géoplateforme de l'IGN, libre et sans c
   théoriques à ± 2 min) et affiche l'heure corrigée avec un point vert « en direct » et le retard. Sans flux
   (hors connexion, course non suivie), elle affiche l'horaire théorique. La version `.pb` du même flux
   n'est pas mise à jour en journée, d'où le choix du JSON.
+- Page des arrêts d'une ligne : les bus qui roulent dans ce sens sont placés sur le tracé, entre le dernier
+  arrêt passé et le prochain (en direct ou estimé) ; en bas, « Bus en circulation » donne le trajet complet de
+  chaque bus avec ses heures (arrêts passés en gris). Toucher un bus sur le tracé ouvre son trajet.
 - Carte (« Voir les bus sur la carte ») : tracé officiel de la ligne, ses arrêts, et les bus en circulation.
   Le flux ne publie pas la position GPS des véhicules : chaque bus est placé sur le tracé entre le dernier
   arrêt passé et le prochain, au prorata du temps (heures en direct si la course est suivie, sinon horaires).
