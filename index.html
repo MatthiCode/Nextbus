@@ -416,7 +416,12 @@ $('add').addEventListener('click', showLines);
 // positions des arrêts : intégrées à data.js si disponibles, sinon téléchargées une fois depuis
 // OpenStreetMap pour toute la zone du Trégor (ta position n'est pas envoyée), puis gardées en mémoire
 let GEO = D.geo || (store.get('geo', null) || {}).g || {};
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
+const OVERPASS = [   // serveur principal puis miroirs, essayés dans l'ordre
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter'
+];
 const AREA = '48.55,-3.95,48.86,-3.25';
 const gnorm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[-'’/.,]/g, ' ')
   .split(/\s+/).map(w => ({saint: 'st', sainte: 'ste', rond: 'rd', point: 'pt', carrefour: 'carr', boulevard: 'bd', avenue: 'av', za: 'zone'}[w] ?? w))
@@ -452,12 +457,22 @@ function matchStops(nodes) {
   return geo;
 }
 async function loadGeo() {
-  const q = `[out:json][timeout:60];(node["highway"="bus_stop"](${AREA});node["public_transport"="platform"]["bus"="yes"](${AREA}););out body;`;
-  const r = await fetch(OVERPASS, {method: 'POST', body: new URLSearchParams({data: q})});
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const geo = matchStops((await r.json()).elements || []);
-  if (!Object.keys(geo).length) throw new Error('aucun arrêt reconnu');
-  GEO = geo; store.set('geo', {g: geo, t: Date.now()});
+  const q = `[out:json][timeout:50];(node["highway"="bus_stop"]["name"](${AREA});node["public_transport"="platform"]["bus"="yes"]["name"](${AREA}););out body;`;
+  const errs = [];
+  for (const url of OVERPASS) {
+    const host = new URL(url).host, ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
+    try {
+      const r = await fetch(url + '?data=' + encodeURIComponent(q), {signal: ctl.signal});
+      if (!r.ok) { errs.push(`${host} : HTTP ${r.status}`); continue; }
+      const geo = matchStops((await r.json()).elements || []);
+      if (Object.keys(geo).length < 20) { errs.push(`${host} : réponse incomplète`); continue; }
+      GEO = geo; store.set('geo', {g: geo, t: Date.now()});
+      return;
+    } catch (e) {
+      errs.push(`${host} : ${e.name === 'AbortError' ? 'trop long' : 'connexion impossible'}`);
+    } finally { clearTimeout(timer); }
+  }
+  throw new Error(errs.join(' · '));
 }
 const COMBOS = {};   // arrêt -> [[ligne, direction], ...] qui y prennent des voyageurs
 for (const l of ORDER) for (const v of DIRS[l] || []) for (const sid of stopsOf(l, v)) (COMBOS[sid] ||= []).push([l, v]);
@@ -472,8 +487,9 @@ function showNear(from) {
   const needGeo = !Object.keys(GEO).length;
   $('nearMsg').textContent = needGeo ? 'Première utilisation : téléchargement des arrêts du Trégor…' : 'Recherche de ta position…';
   const geoReady = needGeo ? loadGeo() : Promise.resolve();
-  navigator.geolocation.getCurrentPosition(pos => geoReady.then(() => renderNear(pos.coords), () => {
-    $('nearMsg').textContent = 'Impossible de télécharger les positions des arrêts (connexion ?). Réessaie dans un moment.';
+  geoReady.catch(() => {});
+  navigator.geolocation.getCurrentPosition(pos => geoReady.then(() => renderNear(pos.coords), e => {
+    $('nearMsg').textContent = `Impossible de télécharger les positions des arrêts depuis OpenStreetMap. Réessaie dans un moment. (Détail : ${e.message})`;
   }), err => {
     $('nearMsg').textContent = err.code === 1
       ? 'Localisation refusée. Autorise la position pour ce site dans les réglages de ton navigateur, puis réessaie.'
