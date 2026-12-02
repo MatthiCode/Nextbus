@@ -166,6 +166,51 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 .buses .opt em{font-style:normal;font-weight:700;font-size:14px;white-space:nowrap;color:var(--soft)}
 .buses .opt em.on{color:var(--live)}
 .legend{color:var(--soft);font-size:13px;margin:10px 0 0}
+/* itinéraire */
+.where{width:100%;display:flex;align-items:center;gap:10px;margin:4px 0 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px;font-weight:700;font-size:18px;cursor:pointer;text-align:left;color:var(--ink)}
+.where:hover{border-color:var(--red)}
+.where svg{flex:none;color:var(--red)}
+.od{position:relative;display:grid;gap:8px;margin:6px 0 10px}
+.odb{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 56px 10px 14px;cursor:pointer}
+.odb:hover{border-color:var(--red)}
+.odb .odk{display:block;font-size:13px;color:var(--soft)}
+.odb b{display:block;font-size:18px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.odb b.ph{color:var(--soft);font-weight:600}
+.swap{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:20px;line-height:1;display:grid;place-items:center}
+.later{display:flex;gap:8px;margin:-2px 0 10px}
+.later select,.later input{flex:1;font:600 16px/1.2 "Source Sans 3",system-ui,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.plans{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+.plans>li{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.plans>li.best{border-color:var(--red)}
+.plans summary{list-style:none;cursor:pointer;padding:12px 14px}
+.plans summary::-webkit-details-marker{display:none}
+.plans .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.plans .ph b{font:800 24px/1.1 "Fira Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.plans .ph span{font-weight:700;white-space:nowrap}
+.plans .sub{color:var(--soft);font-size:14px;margin-top:2px}
+.plans .sub .go{color:var(--ink);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px;font-size:14px;color:var(--soft)}
+.chips .w{display:inline-flex;align-items:center;gap:2px}
+.chips .sep{opacity:.6}
+.legs{list-style:none;margin:0;padding:4px 14px 12px;border-top:1px solid var(--line)}
+.legs li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px;line-height:1.35}
+.legs li:last-child{border-bottom:0}
+.legs .ic{flex:none;width:30px;display:grid;justify-items:center;padding-top:1px;color:var(--soft)}
+.legs b{font-weight:700}
+.legs small{display:block;color:var(--soft);font-size:13px}
+.legs .tm{font-weight:800;font-family:"Fira Sans Condensed",sans-serif;font-size:17px}
+.follow{margin:0 14px 12px;width:calc(100% - 28px)}
+.search{width:100%;font:600 18px/1.2 "Source Sans 3",system-ui,sans-serif;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);margin:4px 0 10px}
+.search:focus{outline:none;border-color:var(--red)}
+.picktools{display:flex;gap:8px;margin-bottom:6px}
+.pickopt{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 8px;font-weight:700;font-size:15px;cursor:pointer}
+.pickopt:hover{border-color:var(--red)}
+.picks{list-style:none;margin:0;padding:0}
+.picks button{width:100%;display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 4px;font-size:17px;cursor:pointer}
+.picks button:hover{background:var(--card)}
+.picks .fl{display:flex;gap:3px;flex:none}
+.picks .fl .flag{min-width:22px;height:20px;font-size:12px;padding:0 4px}
+.cross{position:absolute;left:50%;top:50%;z-index:1000;width:34px;height:34px;margin:-34px 0 0 -17px;pointer-events:none;color:var(--red);filter:drop-shadow(0 1px 2px rgb(0 0 0/.5))}
 .warn{background:#fff3cd;color:#5c4400;padding:10px 12px;border-radius:10px;margin-top:14px;font-size:15px}
 </style>
 <style>/* Leaflet 1.9.4 (BSD-2-Clause) */.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0;}.leaflet-container{overflow:hidden;}.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none;}.leaflet-tile::selection{background:transparent;}.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast;}.leaflet-safari .leaflet-tile-container{width:1600px;height:1600px;-webkit-transform-origin:0 0;}.leaflet-marker-icon,.leaflet-marker-shadow{display:block;}.leaflet-container .leaflet-overlay-pane svg{max-width:none !important;max-height:none !important;}.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img,.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-image-layer,.leaflet-container .leaflet-tile{max-width:none !important;max-height:none !important;width:auto;padding:0;}.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter;}.leaflet-container.leaflet-touch-zoom{-ms-touch-action:pan-x pan-y;touch-action:pan-x pan-y;}.leaflet-container.leaflet-touch-drag{-ms-touch-action:pinch-zoom;touch-action:none;touch-action:pinch-zoom;}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{-ms-touch-action:none;touch-action:none;}.leaflet-container{-webkit-tap-highlight-color:transparent;}.leaflet-container a{-webkit-tap-highlight-color:rgba(51,181,229,0.4);}.leaflet-tile{filter:inherit;visibility:hidden;}.leaflet-tile-loaded{visibility:inherit;}.leaflet-zoom-box{width:0;height:0;-moz-box-sizing:border-box;box-sizing:border-box;z-index:800;}.leaflet-overlay-pane svg{-moz-user-select:none;}.leaflet-pane{z-index:400;}.leaflet-tile-pane{z-index:200;}.leaflet-overlay-pane{z-index:400;}.leaflet-shadow-pane{z-index:500;}.leaflet-marker-pane{z-index:600;}.leaflet-tooltip-pane{z-index:650;}.leaflet-popup-pane{z-index:700;}.leaflet-map-pane canvas{z-index:100;}.leaflet-map-pane svg{z-index:200;}.leaflet-vml-shape{width:1px;height:1px;}.lvml{behavior:url(#default#VML);display:inline-block;position:absolute;}.leaflet-control{position:relative;z-index:800;pointer-events:visiblePainted;pointer-events:auto;}.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none;}.leaflet-top{top:0;}.leaflet-right{right:0;}.leaflet-bottom{bottom:0;}.leaflet-left{left:0;}.leaflet-control{float:left;clear:both;}.leaflet-right .leaflet-control{float:right;}.leaflet-top .leaflet-control{margin-top:10px;}.leaflet-bottom .leaflet-control{margin-bottom:10px;}.leaflet-left .leaflet-control{margin-left:10px;}.leaflet-right .leaflet-control{margin-right:10px;}.leaflet-fade-anim .leaflet-popup{opacity:0;-webkit-transition:opacity 0.2s linear;-moz-transition:opacity 0.2s linear;transition:opacity 0.2s linear;}.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1;}.leaflet-zoom-animated{-webkit-transform-origin:0 0;-ms-transform-origin:0 0;transform-origin:0 0;}svg.leaflet-zoom-animated{will-change:transform;}.leaflet-zoom-anim .leaflet-zoom-animated{-webkit-transition:-webkit-transform 0.25s cubic-bezier(0,0,0.25,1);-moz-transition:-moz-transform 0.25s cubic-bezier(0,0,0.25,1);transition:transform 0.25s cubic-bezier(0,0,0.25,1);}.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{-webkit-transition:none;-moz-transition:none;transition:none;}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden;}.leaflet-interactive{cursor:pointer;}.leaflet-grab{cursor:-webkit-grab;cursor:-moz-grab;cursor:grab;}.leaflet-crosshair,.leaflet-crosshair .leaflet-interactive{cursor:crosshair;}.leaflet-popup-pane,.leaflet-control{cursor:auto;}.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-grab .leaflet-interactive,.leaflet-dragging .leaflet-marker-draggable{cursor:move;cursor:-webkit-grabbing;cursor:-moz-grabbing;cursor:grabbing;}.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-image-layer,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none;}.leaflet-marker-icon.leaflet-interactive,.leaflet-image-layer.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto;}.leaflet-container{background:#ddd;outline-offset:1px;}.leaflet-container a{color:#0078A8;}.leaflet-zoom-box{border:2px dotted #38f;background:rgba(255,255,255,0.5);}.leaflet-container{font-family:"Helvetica Neue",Arial,Helvetica,sans-serif;font-size:12px;font-size:0.75rem;line-height:1.5;}.leaflet-bar{box-shadow:0 1px 5px rgba(0,0,0,0.65);border-radius:4px;}.leaflet-bar a{background-color:#fff;border-bottom:1px solid #ccc;width:26px;height:26px;line-height:26px;display:block;text-align:center;text-decoration:none;color:black;}.leaflet-bar a,.leaflet-control-layers-toggle{background-position:50% 50%;background-repeat:no-repeat;display:block;}.leaflet-bar a:hover,.leaflet-bar a:focus{background-color:#f4f4f4;}.leaflet-bar a:first-child{border-top-left-radius:4px;border-top-right-radius:4px;}.leaflet-bar a:last-child{border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-bottom:none;}.leaflet-bar a.leaflet-disabled{cursor:default;background-color:#f4f4f4;color:#bbb;}.leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px;}.leaflet-touch .leaflet-bar a:first-child{border-top-left-radius:2px;border-top-right-radius:2px;}.leaflet-touch .leaflet-bar a:last-child{border-bottom-left-radius:2px;border-bottom-right-radius:2px;}.leaflet-control-zoom-in,.leaflet-control-zoom-out{font:bold 18px 'Lucida Console',Monaco,monospace;text-indent:1px;}.leaflet-touch .leaflet-control-zoom-in,.leaflet-touch .leaflet-control-zoom-out{font-size:22px;}.leaflet-control-layers{box-shadow:0 1px 5px rgba(0,0,0,0.4);background:#fff;border-radius:5px;}.leaflet-control-layers-toggle{background-image:url(images/layers.png);width:36px;height:36px;}.leaflet-retina .leaflet-control-layers-toggle{background-image:url(images/layers-2x.png);background-size:26px 26px;}.leaflet-touch .leaflet-control-layers-toggle{width:44px;height:44px;}.leaflet-control-layers .leaflet-control-layers-list,.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none;}.leaflet-control-layers-expanded .leaflet-control-layers-list{display:block;position:relative;}.leaflet-control-layers-expanded{padding:6px 10px 6px 6px;color:#333;background:#fff;}.leaflet-control-layers-scrollbar{overflow-y:scroll;overflow-x:hidden;padding-right:5px;}.leaflet-control-layers-selector{margin-top:2px;position:relative;top:1px;}.leaflet-control-layers label{display:block;font-size:13px;font-size:1.08333em;}.leaflet-control-layers-separator{height:0;border-top:1px solid #ddd;margin:5px -10px 5px -6px;}.leaflet-default-icon-path{background-image:url(images/marker-icon.png);}.leaflet-container .leaflet-control-attribution{background:#fff;background:rgba(255,255,255,0.8);margin:0;}.leaflet-control-attribution,.leaflet-control-scale-line{padding:0 5px;color:#333;line-height:1.4;}.leaflet-control-attribution a{text-decoration:none;}.leaflet-control-attribution a:hover,.leaflet-control-attribution a:focus{text-decoration:underline;}.leaflet-attribution-flag{display:inline !important;vertical-align:baseline !important;width:1em;height:0.6669em;}.leaflet-left .leaflet-control-scale{margin-left:5px;}.leaflet-bottom .leaflet-control-scale{margin-bottom:5px;}.leaflet-control-scale-line{border:2px solid #777;border-top:none;line-height:1.1;padding:2px 5px 1px;white-space:nowrap;-moz-box-sizing:border-box;box-sizing:border-box;background:rgba(255,255,255,0.8);text-shadow:1px 1px #fff;}.leaflet-control-scale-line:not(:first-child){border-top:2px solid #777;border-bottom:none;margin-top:-2px;}.leaflet-control-scale-line:not(:first-child):not(:last-child){border-bottom:2px solid #777;}.leaflet-touch .leaflet-control-attribution,.leaflet-touch .leaflet-control-layers,.leaflet-touch .leaflet-bar{box-shadow:none;}.leaflet-touch .leaflet-control-layers,.leaflet-touch .leaflet-bar{border:2px solid rgba(0,0,0,0.2);background-clip:padding-box;}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px;}.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:12px;}.leaflet-popup-content{margin:13px 24px 13px 20px;line-height:1.3;font-size:13px;font-size:1.08333em;min-height:1px;}.leaflet-popup-content p{margin:17px 0;margin:1.3em 0;}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none;}.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);transform:rotate(45deg);}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:white;color:#333;box-shadow:0 3px 14px rgba(0,0,0,0.4);}.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;color:#757575;text-decoration:none;background:transparent;}.leaflet-container a.leaflet-popup-close-button:hover,.leaflet-container a.leaflet-popup-close-button:focus{color:#585858;}.leaflet-popup-scrolled{overflow:auto;}.leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom:1;}.leaflet-oldie .leaflet-popup-tip{width:24px;margin:0 auto;-ms-filter:"progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678,M12=0.70710678,M21=-0.70710678,M22=0.70710678)";filter:progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678,M12=0.70710678,M21=-0.70710678,M22=0.70710678);}.leaflet-oldie .leaflet-control-zoom,.leaflet-oldie .leaflet-control-layers,.leaflet-oldie .leaflet-popup-content-wrapper,.leaflet-oldie .leaflet-popup-tip{border:1px solid #999;}.leaflet-div-icon{background:#fff;border:1px solid #666;}.leaflet-tooltip{position:absolute;padding:6px;background-color:#fff;border:1px solid #fff;border-radius:3px;color:#222;white-space:nowrap;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,0.4);}.leaflet-tooltip.leaflet-interactive{cursor:pointer;pointer-events:auto;}.leaflet-tooltip-top:before,.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{position:absolute;pointer-events:none;border:6px solid transparent;background:transparent;content:"";}.leaflet-tooltip-bottom{margin-top:6px;}.leaflet-tooltip-top{margin-top:-6px;}.leaflet-tooltip-bottom:before,.leaflet-tooltip-top:before{left:50%;margin-left:-6px;}.leaflet-tooltip-top:before{bottom:0;margin-bottom:-12px;border-top-color:#fff;}.leaflet-tooltip-bottom:before{top:0;margin-top:-12px;margin-left:-6px;border-bottom-color:#fff;}.leaflet-tooltip-left{margin-left:-6px;}.leaflet-tooltip-right{margin-left:6px;}.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{top:50%;margin-top:-6px;}.leaflet-tooltip-left:before{right:0;margin-right:-12px;border-left-color:#fff;}.leaflet-tooltip-right:before{left:0;margin-left:-12px;border-right-color:#fff;}</style>
@@ -174,6 +219,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 <div class="wrap">
   <section id="vLines" hidden>
     <div class="bar"><button id="linesBack" class="back" type="button" aria-label="Retour à mes arrêts" hidden>‹</button><span class="brand"><img class="lg-l" src="tilt-logo-light.png" alt="TILT" width="82" height="44"><img class="lg-d" src="tilt-logo-dark.png" alt="TILT" width="82" height="44"></span><h1>Prochain bus</h1></div>
+    <button class="where" data-plan type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Où vas-tu ?</button>
     <button class="gps" data-gps type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>Arrêt le plus proche</button>
     <p class="hint">Ou choisis ta ligne</p>
     <ul id="lineList" class="lines"></ul>
@@ -189,6 +235,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
   <section id="vHome" hidden>
     <div class="bar"><span class="brand"><img class="lg-l" src="tilt-logo-light.png" alt="TILT" width="82" height="44"><img class="lg-d" src="tilt-logo-dark.png" alt="TILT" width="82" height="44"></span><h1>Prochain bus</h1><button id="meBtn" class="me" type="button" aria-label="Mon profil"></button></div>
     <p id="hello" class="hello"></p><p id="helloSub"></p>
+    <button class="where" data-plan type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Où vas-tu ?</button>
     <button class="gps" data-gps type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>Arrêt le plus proche</button>
     <ul id="cards" class="cards"></ul>
     <button id="add" class="addbtn" type="button">+ Ajouter un arrêt</button>
@@ -210,6 +257,36 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
     <h2>Bus en circulation</h2>
     <ul id="busList" class="buses"></ul>
     <p class="legend"><i class="dot"></i>En direct : position calculée avec les heures de passage en temps réel du flux officiel TILT. Sans point vert : position estimée d'après les horaires. Le flux officiel ne publie pas la position GPS des bus, la position est donc approximative.</p>
+  </section>
+
+  <section id="vPlan" hidden>
+    <div class="bar"><button id="planBack" class="back" type="button" aria-label="Retour">‹</button><h1>Où vas-tu ?</h1></div>
+    <div class="od">
+      <button id="pFrom" class="odb" type="button"><span class="odk">Départ</span><b></b></button>
+      <button id="pTo" class="odb" type="button"><span class="odk">Arrivée</span><b></b></button>
+      <button id="pSwap" class="swap" type="button" aria-label="Inverser départ et arrivée">⇅</button>
+    </div>
+    <div id="pWhen" class="seg" role="group" aria-label="Quand"><button type="button" data-w="now" aria-pressed="true">Partir maintenant</button><button type="button" data-w="later" aria-pressed="false">Partir plus tard</button></div>
+    <div id="pLater" class="later" hidden><select id="pDay" aria-label="Jour"></select><input id="pTime" type="time" aria-label="Heure"></div>
+    <p id="planMsg" class="nearmsg" aria-live="polite"></p>
+    <ol id="planList" class="plans"></ol>
+    <p class="legend">Trajets calculés avec les horaires du guide, corrigés en direct quand le bus est suivi (<i class="dot"></i>). Marche estimée à vol d'oiseau, 1 min 30 au moins pour une correspondance.</p>
+  </section>
+
+  <section id="vPick" hidden>
+    <div class="bar"><button id="pickBack" class="back" type="button" aria-label="Retour">‹</button><h1 id="pickTitle"></h1></div>
+    <input id="pickQ" class="search" type="search" placeholder="Rechercher un arrêt" autocomplete="off" aria-label="Rechercher un arrêt">
+    <div class="picktools">
+      <button id="pickMe" class="pickopt" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Ma position</button>
+      <button id="pickMapBtn" class="pickopt" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M15 4.5 9 2.4 3 4.6v17l6-2.2 6 2.1 6-2.2v-17zM10 4.6l4 1.4v13.4l-4-1.4z"/></svg>Sur la carte</button>
+    </div>
+    <div id="pickMapWrap" hidden>
+      <p class="hintc">Déplace la carte pour mettre le repère sur l'endroit voulu.</p>
+      <div id="pickMap" class="map"><svg class="cross" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg></div>
+      <button id="pickOk" class="done" type="button" style="width:100%;margin-top:10px">Choisir cet endroit</button>
+      <p id="pickMsg" class="nearmsg" aria-live="polite"></p>
+    </div>
+    <ul id="pickList" class="picks"></ul>
   </section>
 
   <section id="vProfile" hidden>
@@ -412,7 +489,7 @@ let cur = null, pickLine = null, pickDir = null, sel = 0, deps = [];
 const save = () => store.set('favs', favs);
 
 function show(v) {
-  for (const id of ['vLines', 'vStops', 'vHome', 'vDetail', 'vProfile', 'vNear', 'vMap']) $(id).hidden = id !== v;
+  for (const id of ['vLines', 'vStops', 'vHome', 'vDetail', 'vProfile', 'vNear', 'vMap', 'vPlan', 'vPick']) $(id).hidden = id !== v;
   window.scrollTo(0, 0);
 }
 const visible = id => !$(id).hidden;
@@ -825,6 +902,12 @@ function running(l, now) {   // bus de la ligne en circulation et leur position 
   return out;
 }
 const darkMode = () => { const th = document.documentElement.dataset.theme; return th ? th === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+function addTiles(L, m) {
+  L.tileLayer(`https://{s}.basemaps.cartocdn.com/${darkMode() ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {
+    subdomains: 'abcd', maxZoom: 19,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
+  }).addTo(m);
+}
 function showMap() {
   show('vMap');
   $('mFlag').innerHTML = flag(cur.l, true);
@@ -837,10 +920,7 @@ function showMap() {
     if (!map) {
       map = L.map('map', {zoomSnap: .5, attributionControl: true});
       map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-      L.tileLayer(`https://{s}.basemaps.cartocdn.com/${darkMode() ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {
-        subdomains: 'abcd', maxZoom: 19,
-        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
-      }).addTo(map);
+      addTiles(L, map);
       lineLayer = L.layerGroup().addTo(map); busLayer = L.layerGroup().addTo(map);
     }
     map.invalidateSize();
@@ -924,10 +1004,298 @@ $('locate').addEventListener('click', () => {
   }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
 });
 
+// ---- itinéraire : quel bus prendre pour aller d'un endroit à un autre ----
+// recherche du trajet arrivant le plus tôt (algorithme « Connection Scan ») sur les courses du jour,
+// avec la marche jusqu'aux arrêts, les correspondances à pied entre arrêts proches et les heures en direct
+const WALK_MAX = 1500, TRANSFER_MAX = 400, TRANSFER_BUF = 90;
+const walkS = m => Math.round(m * 1.3 / 80 * 60);   // 80 m/min, détours compris (× 1,3)
+const ptDist = (ll, s) => Math.min(...GEO[s].map(p => meters(ll[0], ll[1], p[0], p[1])));
+const SERVES = {};
+for (const t of D.trips) for (let i = 0; i < t.x.length; i += 2) (SERVES[t.x[i]] ||= new Set()).add(t.l);
+let FPS = null;
+function footpaths(s) {
+  if (!FPS) {
+    FPS = new Map();
+    const ids = Object.keys(GEO).map(Number);
+    for (const a of ids) for (const b of ids) if (a < b) {
+      const m = Math.min(...GEO[a].flatMap(p => GEO[b].map(q => meters(p[0], p[1], q[0], q[1]))));
+      if (m <= TRANSFER_MAX) { (FPS.get(a) || FPS.set(a, []).get(a)).push([b, walkS(m), m]); (FPS.get(b) || FPS.set(b, []).get(b)).push([a, walkS(m), m]); }
+    }
+  }
+  return FPS.get(s) || [];
+}
+const CONNS = new Map();
+function connections(d) {
+  const today = iso(d) === iso(new Date()), key = iso(d) + (today ? '|' + RT.at + '|' + Math.floor(Date.now() / 60000) : '');
+  if (CONNS.has(key)) return CONNS.get(key);
+  const m0 = d.getTime() / 1000, out = [];
+  for (const t of D.trips) {
+    if (!runs(t, d)) continue;
+    let prev = null;
+    for (let i = 0; i < t.x.length; i += 2) {
+      if (skipped(t, i, d)) continue;
+      const q = eta(t, i, m0, today);
+      if (prev && prev.q && q && prev.s !== t.x[i])
+        out.push({t, i: prev.i, j: i, from: prev.s, to: t.x[i], dep: prev.q.at, arr: Math.max(prev.q.at, q.at), live: prev.q.live, d: prev.q.d});
+      prev = {i, s: t.x[i], q};
+    }
+  }
+  out.sort((a, b) => a.dep - b.dep);
+  if (CONNS.size > 6) CONNS.clear();
+  CONNS.set(key, out);
+  return out;
+}
+function scan(o, dst, T0, d) {
+  const conns = connections(d), S = new Map(), J = new Map(), T = new Map(), dw = new Map();
+  for (const [s, w] of dst.stops) dw.set(s, w);
+  for (const [s, w] of o.stops) if (T0 + w < (S.get(s) ?? Infinity)) { S.set(s, T0 + w); J.set(s, {k: 'start', w}); }
+  let best = Infinity, bestS = null;
+  const reach = (s, at) => { if (dw.has(s) && at + dw.get(s) < best) { best = at + dw.get(s); bestS = s; } };
+  let lo = 0, hi = conns.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (conns[mid].dep < T0) lo = mid + 1; else hi = mid; }
+  for (let n = lo; n < conns.length; n++) {
+    const c = conns[n];
+    if (c.dep >= best) break;
+    if (!T.has(c.t)) {
+      const a = S.get(c.from);
+      if (a == null || a + (J.get(c.from).k === 'start' ? 0 : TRANSFER_BUF) > c.dep) continue;
+      T.set(c.t, c);
+    }
+    if (c.arr < (S.get(c.to) ?? Infinity)) {
+      S.set(c.to, c.arr); J.set(c.to, {k: 'ride', enter: T.get(c.t), exit: c}); reach(c.to, c.arr);
+      for (const [s2, w] of footpaths(c.to)) if (c.arr + w < (S.get(s2) ?? Infinity)) {
+        S.set(s2, c.arr + w); J.set(s2, {k: 'walk', from: c.to, w}); reach(s2, c.arr + w);
+      }
+    }
+  }
+  if (bestS == null) return null;
+  const legs = [];
+  let s = bestS, guard = 0;
+  if (dw.get(s)) legs.push({k: 'walk', from: s, to: null, w: dw.get(s)});
+  while (guard++ < 50) {
+    const j = J.get(s);
+    if (j.k === 'start') { if (j.w) legs.unshift({k: 'walk', from: null, to: s, w: j.w}); break; }
+    if (j.k === 'walk') { legs.unshift({k: 'walk', from: j.from, to: s, w: j.w}); s = j.from; continue; }
+    legs.unshift({k: 'ride', t: j.enter.t, i: j.enter.i, j: j.exit.j, from: j.enter.from, to: j.exit.to, dep: j.enter.dep, arr: j.exit.arr, live: j.enter.live, d: j.enter.d});
+    s = j.enter.from;
+  }
+  const rides = legs.filter(l => l.k === 'ride');
+  if (!rides.length) return null;
+  const w0 = legs[0].k === 'walk' && legs[0].from == null ? legs[0].w : 0;
+  return {legs, rides, leave: rides[0].dep - w0, arrive: best, key: rides.map(r => D.trips.indexOf(r.t) + ':' + r.i).join('|')};
+}
+function planTrips(o, dst, T0, d) {
+  // on relance la recherche en partant un peu plus tard à chaque fois, puis on ne garde que les trajets utiles :
+  // pour une même heure d'arrivée, celui qui part le plus tard (moins d'attente), à égalité celui qui a le moins de correspondances
+  const all = [];
+  let t = T0;
+  for (let n = 0; n < 24; n++) {
+    const r = scan(o, dst, t, d);
+    if (!r) break;
+    if (!all.some(x => x.key === r.key)) all.push(r);
+    t = r.leave + 60;   // option suivante : partir plus tard
+    const kept = all.filter(useful);
+    if (kept.length >= 4 && r.arrive > kept[3].arrive) break;
+  }
+  return all.filter(useful).sort((a, b) => a.arrive - b.arrive || a.leave - b.leave).slice(0, 4);
+  function useful(r, _, list = all) {
+    return !list.some(x => x !== r && x.leave >= r.leave && x.arrive <= r.arrive &&
+      (x.leave > r.leave || x.arrive < r.arrive || x.rides.length < r.rides.length || (x.rides.length === r.rides.length && list.indexOf(x) < list.indexOf(r))));
+  }
+}
+
+// lieux : {k:'me'} ma position, {k:'stop', s} un arrêt, {k:'pt', ll, name} un point sur la carte
+let plan = Object.assign({from: {k: 'me'}, to: null}, store.get('plan', {}) || {}), planWhen = 'now', pickRole = 'to', myLL = null;
+const placeOk = pl => pl && (pl.k === 'me' || (pl.k === 'stop' && D.stops[pl.s] != null) || (pl.k === 'pt' && Array.isArray(pl.ll)));
+if (!placeOk(plan.from)) plan.from = {k: 'me'};
+if (!placeOk(plan.to)) plan.to = null;
+let recent = (store.get('recent', []) || []).filter(placeOk);
+const placeName = pl => !pl ? '' : pl.k === 'me' ? 'Ma position' : pl.k === 'stop' ? D.stops[pl.s] : pl.name;
+function nearestStop(ll) { let best = null, bm = Infinity; for (const s in GEO) { const m = ptDist(ll, +s); if (m < bm) { bm = m; best = +s; } } return best; }
+function myPos() {
+  if (myLL && Date.now() - myLL.t < 60000) return Promise.resolve(myLL.ll);
+  return new Promise((ok, ko) => {
+    if (!navigator.geolocation) return ko(new Error('Ton navigateur ne donne pas accès à la position.'));
+    navigator.geolocation.getCurrentPosition(p => { myLL = {ll: [p.coords.latitude, p.coords.longitude], t: Date.now()}; ok(myLL.ll); },
+      e => ko(new Error(e.code === 1 ? 'Localisation refusée : autorise la position pour ce site, ou choisis un arrêt de départ.' : 'Position introuvable pour le moment : vérifie le GPS, ou choisis un arrêt de départ.')),
+      {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
+  });
+}
+async function resolvePlace(pl) {
+  if (pl.k === 'stop') return {ll: stopLL(pl.s), stops: [[pl.s, 0, 0], ...footpaths(pl.s)]};
+  const ll = pl.k === 'me' ? await myPos() : pl.ll;
+  const all = Object.keys(GEO).map(Number).map(s => [s, ptDist(ll, s)]).sort((a, b) => a[1] - b[1]);
+  let near = all.filter(x => x[1] <= WALK_MAX).slice(0, 15);
+  if (near.length < 2) near = all.slice(0, 3);
+  return {ll, stops: near.map(([s, m]) => [s, walkS(m), m])};
+}
+function showPlan() {
+  renderPlanHead();
+  show('vPlan');
+  if (!plan.to) openPick('to'); else runPlan();
+}
+function renderPlanHead() {
+  for (const [id, pl, ph] of [['pFrom', plan.from, 'Choisis ton départ'], ['pTo', plan.to, 'Choisis ta destination']]) {
+    const b = $(id).querySelector('b');
+    b.textContent = pl ? placeName(pl) : ph; b.className = pl ? '' : 'ph';
+  }
+  $('pWhen').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === planWhen));
+  $('pLater').hidden = planWhen !== 'later';
+}
+function fillLater() {
+  const now = new Date();
+  $('pDay').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(k => { const d = addDays(now, k); return `<option value="${k}">${k === 0 ? "Aujourd'hui" : k === 1 ? 'Demain' : esc(fmtDate(d))}</option>`; }).join('');
+  const t = new Date(now.getTime() + 30 * 60000);
+  $('pTime').value = `${String(t.getHours()).padStart(2, '0')}:${String(Math.floor(t.getMinutes() / 5) * 5).padStart(2, '0')}`;
+  if (t.getDate() !== now.getDate()) $('pDay').value = '1';
+}
+fillLater();
+const clock = s => { const d = new Date(s * 1000); return hhmm(d.getHours() * 60 + d.getMinutes()); };
+let planSeq = 0, planRes = [];
+async function runPlan() {
+  if (!plan.to) return;
+  const seq = ++planSeq;
+  if (!$('planList').children.length) $('planMsg').textContent = plan.from.k === 'me' || plan.to.k === 'me' ? 'Recherche de ta position…' : 'Recherche des trajets…';
+  let o, dst;
+  try { [o, dst] = await Promise.all([resolvePlace(plan.from), resolvePlace(plan.to)]); }
+  catch (e) { if (seq === planSeq) { $('planMsg').textContent = e.message; $('planList').innerHTML = ''; } return; }
+  if (seq !== planSeq) return;
+  const now = new Date();
+  let d, T0;
+  if (planWhen === 'later' && $('pTime').value) {
+    d = addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate()), +$('pDay').value || 0);
+    const [h, m] = $('pTime').value.split(':').map(Number);
+    T0 = d.getTime() / 1000 + h * 3600 + m * 60;
+  } else { d = new Date(now.getFullYear(), now.getMonth(), now.getDate()); T0 = now.getTime() / 1000; }
+  const direct = meters(o.ll[0], o.ll[1], dst.ll[0], dst.ll[1]);
+  let res = planTrips(o, dst, T0, d), k = 0;
+  while (!res.length && k < 3) {   // plus rien ce jour-là : on cherche les jours suivants
+    k++; d = addDays(d, 1); res = planTrips(o, dst, d.getTime() / 1000, d);
+  }
+  if (res.length && res.length < 3) { const d2 = addDays(d, 1); res = res.concat(planTrips(o, dst, d2.getTime() / 1000, d2)).slice(0, 4); }
+  planRes = res;
+  const walkMin = Math.max(1, Math.round(walkS(direct) / 60));
+  const walkBest = direct <= 2500 && (!res.length || walkMin * 60 <= res[0].arrive - T0);
+  $('planMsg').textContent = direct < 120 ? 'Tu y es presque : c’est à moins de 2 minutes à pied.'
+    : !res.length ? 'Aucun bus ne fait ce trajet dans les prochains jours. Essaie un arrêt plus proche de ta destination.'
+    : k ? `Plus de bus pour ce trajet ce jour-là. Prochains départs ${k === 1 ? 'le lendemain' : esc(fmtDate(d))} :` : '';
+  const walkCard = direct >= 120 && direct <= 2500 ? `<li${walkBest ? ' class="best"' : ''}><details${walkBest ? ' open' : ''}><summary><div class="ph"><b>À pied</b><span>${walkMin} min</span></div><div class="sub">${direct < 1000 ? Math.round(direct / 10) * 10 + ' m' : (direct / 1000).toFixed(1).replace('.', ',') + ' km'} à vol d'oiseau${walkBest ? ' · le plus rapide' : ''}</div></summary></details></li>` : '';
+  const nowS = Date.now() / 1000, best = res.length ? Math.min(...res.map(r => r.arrive)) : 0;
+  const cards = res.map((r, n) => {
+    const dur = Math.round((r.arrive - r.leave) / 60), nT = r.rides.length - 1;
+    const sameDay = iso(new Date(r.leave * 1000)) === iso(now);
+    const inMin = Math.round((r.leave - nowS) / 60);
+    const ld = new Date(r.leave * 1000), tomorrow = iso(ld) === iso(addDays(now, 1));
+    const go = sameDay && inMin <= 90 ? (inMin <= 0 ? '<span class="go">Pars maintenant</span>' : `<span class="go">Pars dans ${inMin} min</span>`) : sameDay ? `Départ à ${clock(r.leave)}` : tomorrow ? 'Demain' : esc(fmtDate(ld));
+    const chips = r.legs.map(l => l.k === 'walk' ? `<span class="w">🚶${Math.max(1, Math.round(l.w / 60))}</span>` : flag(l.t.l)).join('<span class="sep">›</span>');
+    const live = r.rides.some(x => x.live);
+    const rows = [];
+    let prevArr = null;
+    for (const l of r.legs) {
+      if (l.k === 'walk') {
+        const to = l.to == null ? esc(placeName(plan.to)) : esc(D.stops[l.to]);
+        rows.push(`<li><span class="ic">🚶</span><span>Marche ${Math.max(1, Math.round(l.w / 60))} min jusqu'à <b>${to}</b></span></li>`);
+      } else {
+        if (prevArr != null) { const wait = Math.round((l.dep - prevArr) / 60); if (wait > 0) rows.push(`<li><span class="ic">⏱</span><span>Correspondance : ${wait} min d'attente</span></li>`); }
+        const nStops = (l.j - l.i) / 2, lm = Math.round(l.d / 60);
+        rows.push(`<li><span class="ic">${flag(l.t.l)}</span><span><b>${l.t.l === 'MAC' ? 'Le Macareux' : 'Ligne ' + LINES[l.t.l][1]}</b> vers ${esc(l.t.v)}${l.live ? ` <small>${DOT}en direct${lm ? ' · ' + lateShort({dl: l.d}) : ''}</small>` : ''}
+          <small>Monte à <b>${esc(D.stops[l.from])}</b> à <span class="tm">${clock(l.dep)}</span></small>
+          <small>Descends à <b>${esc(D.stops[l.to])}</b> à <span class="tm">${clock(l.arr)}</span> · ${nStops} arrêt${nStops > 1 ? 's' : ''}</small></span></li>`);
+        prevArr = l.arr;
+      }
+    }
+    const first = r.rides[0];
+    return `<li${n === 0 && !walkBest ? ' class="best"' : ''}><details${n === 0 && !walkBest ? ' open' : ''}><summary>
+      <div class="ph"><b>${clock(r.leave)} → ${clock(r.arrive)}</b><span>${dur} min</span></div>
+      <div class="sub">${go} · ${nT ? nT + ' correspondance' + (nT > 1 ? 's' : '') : 'direct'}${live ? ` · ${DOT}en direct` : ''}${r.arrive === best && n ? ' · arrive le plus tôt' : ''}</div>
+      <div class="chips">${chips}</div></summary>
+      <ol class="legs">${rows.join('')}</ol>
+      <button type="button" class="chg follow" data-n="${n}">Suivre le ${first.t.l === 'MAC' ? 'Macareux' : 'bus ' + LINES[first.t.l][1]} depuis ${esc(D.stops[first.from])}</button>
+    </details></li>`;
+  });
+  const open = [...$('planList').querySelectorAll('details')].map(x => x.open);
+  $('planList').innerHTML = (walkBest ? walkCard + cards.join('') : cards.join('') + walkCard);
+  if (open.length === $('planList').querySelectorAll('details').length) $('planList').querySelectorAll('details').forEach((x, i) => x.open = open[i]);
+}
+function openPick(role) {
+  pickRole = role;
+  $('pickTitle').textContent = role === 'to' ? 'Où vas-tu ?' : 'D’où pars-tu ?';
+  $('pickQ').value = ''; $('pickMapWrap').hidden = true; $('pickMsg').textContent = '';
+  renderPicks(); show('vPick');
+}
+const fold = x => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[-'’.()]/g, ' ').replace(/\s+/g, ' ').trim();
+const STOP_ORDER = D.stops.map((n, s) => s).filter(s => GEO[s]).sort((a, b) => D.stops[a].localeCompare(D.stops[b], 'fr'));
+function renderPicks() {
+  const q = fold($('pickQ').value), row = (pl, extra) => {
+    const fl = pl.k === 'stop' ? ORDER.filter(l => SERVES[pl.s] && SERVES[pl.s].has(l)).map(l => flag(l)).join('') : '';
+    return `<li><button type="button" data-p='${esc(JSON.stringify(pl))}'><span>${esc(placeName(pl))}${extra || ''}</span><span class="fl">${fl}</span></button></li>`;
+  };
+  let html = '';
+  if (!q && recent.length) html += `<li><h2>Récents</h2></li>` + recent.map(pl => row(pl)).join('') + `<li><h2>Tous les arrêts</h2></li>`;
+  const words = q.split(' ').filter(Boolean);
+  const hits = STOP_ORDER.filter(s => { const n = fold(D.stops[s]); return words.every(w => n.includes(w)); });
+  html += hits.length ? hits.map(s => row({k: 'stop', s})).join('') : '<li class="nearmsg">Aucun arrêt ne correspond.</li>';
+  $('pickList').innerHTML = html;
+}
+function choose(pl) {
+  plan[pickRole] = pl;
+  if (pl.k !== 'me') { recent = [pl, ...recent.filter(r => JSON.stringify(r) !== JSON.stringify(pl))].slice(0, 5); store.set('recent', recent); }
+  store.set('plan', {from: plan.from, to: plan.to});
+  $('planList').innerHTML = '';
+  renderPlanHead(); show('vPlan'); runPlan();
+}
+let pickMap = null;
+$('pickMapBtn').addEventListener('click', () => {
+  $('pickMapWrap').hidden = false; $('pickMsg').textContent = '';
+  loadLeaflet().then(L => {
+    Lf = L;
+    if (!pickMap) {
+      const cur0 = plan[pickRole] && plan[pickRole].k !== 'me' ? (plan[pickRole].ll || stopLL(plan[pickRole].s)) : myLL ? myLL.ll : [48.7325, -3.456];
+      pickMap = L.map('pickMap', {zoomSnap: .5}).setView(cur0, 15);
+      pickMap.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+      addTiles(L, pickMap);
+      for (const s of STOP_ORDER) L.circleMarker(stopLL(s), {radius: 4, color: '#777', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false}).addTo(pickMap);
+    }
+    pickMap.invalidateSize();
+    $('pickMap').scrollIntoView({behavior: 'smooth', block: 'center'});
+  }, () => { $('pickMsg').textContent = 'La carte n’a pas pu se charger (connexion ?). Choisis plutôt un arrêt dans la liste.'; });
+});
+$('pickOk').addEventListener('click', () => {
+  if (!pickMap) return;
+  const c = pickMap.getCenter(), ll = [+c.lat.toFixed(6), +c.lng.toFixed(6)], s = nearestStop(ll);
+  choose({k: 'pt', ll, name: s != null ? `Près de ${D.stops[s]}` : 'Point sur la carte'});
+});
+$('pickMe').addEventListener('click', () => choose({k: 'me'}));
+$('pickQ').addEventListener('input', renderPicks);
+$('pickList').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) choose(JSON.parse(b.dataset.p)); });
+$('pickBack').addEventListener('click', () => plan.to ? (renderPlanHead(), show('vPlan')) : showHome());
+$('pFrom').addEventListener('click', () => openPick('from'));
+$('pTo').addEventListener('click', () => openPick('to'));
+$('pSwap').addEventListener('click', () => {
+  if (!plan.to) return;
+  [plan.from, plan.to] = [plan.to, plan.from];
+  store.set('plan', {from: plan.from, to: plan.to});
+  $('planList').innerHTML = ''; renderPlanHead(); runPlan();
+});
+$('pWhen').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; planWhen = b.dataset.w; renderPlanHead(); $('planList').innerHTML = ''; runPlan(); });
+$('pDay').addEventListener('change', runPlan);
+$('pTime').addEventListener('change', runPlan);
+$('planBack').addEventListener('click', showHome);
+$('planList').addEventListener('click', e => {
+  const b = e.target.closest('button.follow'); if (!b) return;
+  const r = planRes[+b.dataset.n]; if (!r) return;
+  const x = r.rides[0], c = {l: x.t.l, v: x.t.v, s: x.from, to: x.to};
+  let f = favs.find(y => same(y, c));
+  if (!f) { favs.push(c); f = c; } else f.to = x.to;
+  save(); showDetail(f);
+});
+document.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', showPlan));
+
 function tick() {
   if (visible('vHome')) renderHome();
   if (visible('vNear') && lastNear) renderNear(lastNear);
   if (visible('vMap')) renderBuses();
+  if (visible('vPlan') && planWhen === 'now') runPlan();
   if (visible('vDetail')) {
     const t = deps[sel]; renderDetail();
     if (t) { const n = deps.findIndex(d => d.t === t.t && d.k === t.k); if (n !== sel) { sel = n < 0 ? 0 : n; renderDetail(); } }

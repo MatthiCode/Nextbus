@@ -31,6 +31,13 @@ et le fond de plan CARTO / OpenStreetMap).
 - Carte (« Voir les bus sur la carte ») : tracé officiel de la ligne, ses arrêts, et les bus en circulation.
   Le flux ne publie pas la position GPS des véhicules : chaque bus est placé sur le tracé entre le dernier
   arrêt passé et le prochain, au prorata du temps (heures en direct si la course est suivie, sinon horaires).
+- « Où vas-tu ? » : on choisit une arrivée (un arrêt, ou un endroit placé sur la carte) et un départ (sa position
+  GPS, un arrêt ou un endroit sur la carte), maintenant ou à une heure donnée. L'app cherche les trajets qui
+  arrivent le plus tôt (algorithme « Connection Scan » sur les courses du jour) : marche jusqu'à l'arrêt (arrêts
+  à moins de 1,5 km), correspondances (y compris à pied entre arrêts à moins de 400 m, 1 min 30 au moins),
+  heures en direct quand le bus est suivi. Elle garde jusqu'à 4 trajets utiles (pour une même arrivée, celui
+  qui part le plus tard), propose la marche si c'est plus rapide, et « Suivre le bus » ajoute l'arrêt de
+  montée à la liste avec l'arrêt de descente déjà choisi. Les 5 dernières destinations sont mémorisées.
 - Tient compte des jours (L-V, samedi, dimanche), des jours fériés et des vacances scolaires zone B :
   ligne C et courses « période scolaire » uniquement en période scolaire, ligne G le dimanche soir avant
   un jour de classe, lignes D/E PRO du lundi au vendredi, arrêts non desservis à Trégastel le lundi (marché),
