@@ -7,7 +7,7 @@ corrigés en direct par le flux temps réel officiel quand il est disponible.
 Le logo TILT (`tilt-logo-*.png`) est extrait de la couverture du guide.
 
 Ouvrir `index.html` dans un navigateur (aucun serveur nécessaire ; la carte charge Leaflet depuis cdnjs
-et le fond de plan CARTO / OpenStreetMap).
+et le fond de plan « Plan IGN » de la Géoplateforme de l'IGN, libre et sans clé, assombri en mode sombre).
 
 - L'écran d'accueil liste tous tes arrêts enregistrés, chacun avec le temps restant et l'heure du prochain passage.
 - « + Ajouter » : on choisit la ligne, puis la direction et l'arrêt (la liste est mémorisée dans le navigateur).
@@ -31,7 +31,8 @@ et le fond de plan CARTO / OpenStreetMap).
 - Carte (« Voir les bus sur la carte ») : tracé officiel de la ligne, ses arrêts, et les bus en circulation.
   Le flux ne publie pas la position GPS des véhicules : chaque bus est placé sur le tracé entre le dernier
   arrêt passé et le prochain, au prorata du temps (heures en direct si la course est suivie, sinon horaires).
-- « Où vas-tu ? » : on choisit une arrivée (un arrêt, ou un endroit placé sur la carte) et un départ (sa position
+- « Où vas-tu ? » : on choisit une arrivée (un lieu courant — centres-villes, gare, hôpital, plages… —, une adresse
+  ou un lieu trouvé par la recherche de la Géoplateforme IGN, un arrêt, ou un endroit placé sur la carte) et un départ (sa position
   GPS, un arrêt ou un endroit sur la carte), maintenant ou à une heure donnée. L'app cherche les trajets qui
   arrivent le plus tôt (algorithme « Connection Scan » sur les courses du jour) : marche jusqu'à l'arrêt (arrêts
   à moins de 1,5 km), correspondances (y compris à pied entre arrêts à moins de 400 m, 1 min 30 au moins),

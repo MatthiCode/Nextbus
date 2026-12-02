@@ -150,7 +150,13 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 .next button b .dot{width:7px;height:7px;vertical-align:3px}
 .mapbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px;font-weight:700;font-size:16px;cursor:pointer}
 .mapbtn:hover{border-color:var(--c)}
-.map{position:relative;height:min(60vh,520px);min-height:300px;border-radius:14px;overflow:hidden;background:var(--card);margin-top:4px;z-index:0}
+.map{position:relative;height:440px;border-radius:14px;overflow:hidden;background:var(--card);margin-top:4px;z-index:0}
+.map.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+.fit{position:absolute;z-index:1000;right:10px;bottom:78px;width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);color:var(--ink);box-shadow:0 1px 5px rgb(0 0 0/.3);display:grid;place-items:center;cursor:pointer}
+.picks .sec{font:700 15px/1.2 "Source Sans 3",system-ui,sans-serif;color:var(--soft);margin:16px 0 4px}
+.picks .pl{display:flex;align-items:center;gap:10px;min-width:0}
+.picks .pl svg{flex:none;color:var(--red)}
+.picks small{display:block;color:var(--soft);font-size:13px}
 .map .leaflet-container{background:var(--card);font:14px/1.35 "Source Sans 3",system-ui,sans-serif}
 .locate{position:absolute;z-index:1000;right:10px;bottom:26px;width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);color:var(--ink);box-shadow:0 1px 5px rgb(0 0 0/.3);display:grid;place-items:center;cursor:pointer}
 .bus{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;border:3px solid #fff;box-shadow:0 1px 5px rgb(0 0 0/.45);font:800 14px/1 "Fira Sans Condensed",sans-serif}
@@ -252,7 +258,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 
   <section id="vMap" hidden>
     <div class="bar"><button id="mapBack" class="back" type="button" aria-label="Retour">‹</button><span id="mFlag"></span><h1 id="mTitle"></h1></div>
-    <div id="map" class="map"><button id="locate" class="locate" type="button" aria-label="Ma position" title="Ma position"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
+    <div id="map" class="map"><button id="fitBtn" class="fit" type="button" aria-label="Voir toute la ligne" title="Voir toute la ligne"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="locate" class="locate" type="button" aria-label="Ma position" title="Ma position"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
     <p id="mapMsg" class="nearmsg" aria-live="polite"></p>
     <h2>Bus en circulation</h2>
     <ul id="busList" class="buses"></ul>
@@ -275,7 +281,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 
   <section id="vPick" hidden>
     <div class="bar"><button id="pickBack" class="back" type="button" aria-label="Retour">‹</button><h1 id="pickTitle"></h1></div>
-    <input id="pickQ" class="search" type="search" placeholder="Rechercher un arrêt" autocomplete="off" aria-label="Rechercher un arrêt">
+    <input id="pickQ" class="search" type="search" placeholder="Un lieu, une adresse, un arrêt…" autocomplete="off" aria-label="Rechercher un lieu, une adresse ou un arrêt">
     <div class="picktools">
       <button id="pickMe" class="pickopt" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Ma position</button>
       <button id="pickMapBtn" class="pickopt" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M15 4.5 9 2.4 3 4.6v17l6-2.2 6 2.1 6-2.2v-17zM10 4.6l4 1.4v13.4l-4-1.4z"/></svg>Sur la carte</button>
@@ -812,6 +818,13 @@ $('nextList').addEventListener('click', e => { const b = e.target.closest('butto
 // ---- carte : tracé de la ligne, arrêts, position estimée des bus ----
 // le flux officiel ne donne pas la position GPS : on place chaque bus sur le tracé de la ligne entre
 // le dernier arrêt passé et le prochain, au prorata du temps (heures en direct si disponibles)
+let lineBounds = [], userMoved = false;
+function fitLine() {
+  if (!map || !lineBounds.length || !map.getSize().y) return;
+  map._fitting = true;
+  map.fitBounds(lineBounds, {padding: [18, 18], maxZoom: 16, animate: false});
+  map._fitting = false;
+}
 let map = null, Lf = null, lineLayer = null, busLayer = null, meMarker = null, drawn = '', fitDone = false, leaflet = null;
 const busMarkers = new Map();
 function loadLeaflet() {
@@ -902,18 +915,21 @@ function running(l, now) {   // bus de la ligne en circulation et leur position 
   return out;
 }
 const darkMode = () => { const th = document.documentElement.dataset.theme; return th ? th === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+// fond de carte : Plan IGN (Géoplateforme de l'IGN, libre et sans clé), assombri par un filtre en mode sombre
 function addTiles(L, m) {
-  L.tileLayer(`https://{s}.basemaps.cartocdn.com/${darkMode() ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {
-    subdomains: 'abcd', maxZoom: 19,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
+  L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png', {
+    maxZoom: 19, attribution: '© <a href="https://www.ign.fr/">IGN</a> Plan IGN'
   }).addTo(m);
+  m.getContainer().closest('.map').classList.toggle('dk', darkMode());
+  // la carte se recale si sa taille change (rotation, page qui finit de s'afficher…)
+  if (window.ResizeObserver) new ResizeObserver(() => { m.invalidateSize(); if (m._refit) m._refit(); }).observe(m.getContainer());
 }
 function showMap() {
   show('vMap');
   $('mFlag').innerHTML = flag(cur.l, true);
   $('mTitle').textContent = cur.l === 'MAC' ? 'Le Macareux' : 'Ligne ' + LINES[cur.l][1];
   $('mapMsg').textContent = '';
-  fitDone = false;
+  fitDone = false; userMoved = false;
   renderBuses();
   loadLeaflet().then(L => {
     Lf = L;
@@ -922,9 +938,12 @@ function showMap() {
       map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
       addTiles(L, map);
       lineLayer = L.layerGroup().addTo(map); busLayer = L.layerGroup().addTo(map);
+      map._refit = () => { if (!userMoved) fitLine(); };
+      map.on('dragstart zoomstart', e => { if (e.hard !== false && map._loaded && !map._fitting) userMoved = true; });
     }
     map.invalidateSize();
     drawLine(); renderBuses();
+    requestAnimationFrame(() => { map.invalidateSize(); if (!userMoved) fitLine(); });
   }, () => {
     $('mapMsg').textContent = 'La carte n’a pas pu se charger (connexion ?). La liste des bus ci-dessous reste à jour.';
   });
@@ -945,7 +964,8 @@ function drawLine() {
       .addTo(lineLayer);
     if (!bounds.length) bounds.push(ll);
   }
-  if (bounds.length && !fitDone) { map.fitBounds(bounds, {padding: [18, 18]}); fitDone = true; }
+  lineBounds = bounds;
+  if (bounds.length && !fitDone) { fitLine(); fitDone = true; }
 }
 function busText(b) {
   const nx = `${b.start ? 'Au départ de' : 'Prochain arrêt :'} ${D.stops[b.next.s]} à ${hhmm(Math.round((b.next.at - midnight(new Date())) / 60))}`;
@@ -983,6 +1003,7 @@ function renderBuses() {
   renderBuses.list = list;
 }
 $('toMap').addEventListener('click', showMap);
+$('fitBtn').addEventListener('click', () => { userMoved = false; fitLine(); });
 $('mapBack').addEventListener('click', () => { show('vDetail'); renderDetail(); });
 $('busList').addEventListener('click', e => {
   const b = e.target.closest('button.opt'); if (!b || !map) return;
@@ -1180,6 +1201,8 @@ async function runPlan() {
     : !res.length ? 'Aucun bus ne fait ce trajet dans les prochains jours. Essaie un arrêt plus proche de ta destination.'
     : k ? `Plus de bus pour ce trajet ce jour-là. Prochains départs ${k === 1 ? 'le lendemain' : esc(fmtDate(d))} :` : '';
   const walkCard = direct >= 120 && direct <= 2500 ? `<li${walkBest ? ' class="best"' : ''}><details${walkBest ? ' open' : ''}><summary><div class="ph"><b>À pied</b><span>${walkMin} min</span></div><div class="sub">${direct < 1000 ? Math.round(direct / 10) * 10 + ' m' : (direct / 1000).toFixed(1).replace('.', ',') + ' km'} à vol d'oiseau${walkBest ? ' · le plus rapide' : ''}</div></summary></details></li>` : '';
+  if (walkBest && walkMin <= 20) res = res.filter(r => r.arrive < T0 + walkMin * 60);   // à pied, on arrive avant ces bus
+  planRes = res;
   const nowS = Date.now() / 1000, best = res.length ? Math.min(...res.map(r => r.arrive)) : 0;
   const cards = res.map((r, n) => {
     const dur = Math.round((r.arrive - r.leave) / 60), nT = r.rides.length - 1;
@@ -1217,24 +1240,100 @@ async function runPlan() {
   $('planList').innerHTML = (walkBest ? walkCard + cards.join('') : cards.join('') + walkCard);
   if (open.length === $('planList').querySelectorAll('details').length) $('planList').querySelectorAll('details').forEach((x, i) => x.open = open[i]);
 }
+// lieux courants (coordonnées de la Géoplateforme IGN : mairie pour les centres-villes)
+const PLACES = [
+  ['Centre-ville de Lannion', 'mairie place general leclerc', 48.732107, -3.459322],
+  ['Gare SNCF de Lannion', 'train', 48.727416, -3.460272],
+  ['Hôpital de Lannion', 'centre hospitalier pierre le damany', 48.722664, -3.465473],
+  ['ENSSAT', 'ecole ingenieurs universite', 48.729747, -3.46277],
+  ['IUT de Lannion', 'universite fac', 48.758125, -3.454911],
+  ['Lycée Félix Le Dantec', 'lycee', 48.732064, -3.450052],
+  ['Lycée Saint-Joseph-Bossuet', 'lycee', 48.729423, -3.455135],
+  ['Aéroport de Lannion', 'aeroport avion', 48.754878, -3.473141],
+  ['Centre-ville de Perros-Guirec', 'mairie hotel de ville', 48.815948, -3.444247],
+  ['Port de Perros-Guirec', 'port plaisance', 48.802396, -3.443913],
+  ['Plage de Trestraou', 'perros-guirec plage', 48.816785, -3.454894],
+  ["Ploumanac'h", 'perros-guirec port phare sentier douaniers', 48.827924, -3.484586],
+  ['Centre de Trégastel', 'mairie bourg', 48.817111, -3.513798],
+  ['Plage du Coz-Pors', 'tregastel plage', 48.833611, -3.515883],
+  ['Centre de Trébeurden', 'mairie bourg', 48.769218, -3.566146],
+  ['Plage de Tresmeur', 'trebeurden plage', 48.767234, -3.581275],
+  ['Bourg de Pleumeur-Bodou', 'centre', 48.772142, -3.515842],
+  ['Cité des Télécoms', 'pleumeur-bodou musee radome', 48.786536, -3.524864],
+  ['Bourg de Ploubezre', 'centre mairie', 48.703923, -3.44805],
+  ['Bourg de Louannec', 'centre mairie', 48.794454, -3.412848],
+  ['Bourg de Saint-Quay-Perros', 'centre st quay', 48.78872, -3.447055],
+  ['Bourg de Ploumilliau', 'centre mairie', 48.679328, -3.523214],
+  ['Saint-Michel-en-Grève', 'bourg centre plage', 48.686508, -3.565807],
+  ['Bourg de Plestin-les-Grèves', 'centre', 48.668765, -3.622552],
+  ['Locquirec', 'bourg centre mairie port', 48.690892, -3.648276],
+  ['Lanmeur', 'bourg centre mairie', 48.64697, -3.715387],
+  ['Centre-ville de Morlaix', 'mairie', 48.57761, -3.828321]
+].map(([name, kw, lat, lon]) => ({k: 'pt', ll: [lat, lon], name, kw}));
+const placeOf = x => ({k: 'pt', ll: x.ll, name: x.name});
+// recherche d'adresses et de lieux : Géoplateforme de l'IGN (gratuite, sans clé), limitée à la zone TILT
+const AREA_BOX = [48.55, -3.95, 48.9, -3.2];
+let geoSeq = 0, geoTimer = 0, geoHits = [];
+function searchIGN(q) {
+  clearTimeout(geoTimer);
+  const seq = ++geoSeq;
+  if (fold(q).length < 3) { geoHits = []; return; }
+  geoTimer = setTimeout(async () => {
+    const ask = idx => fetch(`https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(q)}&index=${idx}&limit=15&lat=48.75&lon=-3.5`)
+      .then(r => r.ok ? r.json() : {features: []}).catch(() => null);
+    const res = await Promise.all([ask('address'), ask('poi')]);
+    if (seq !== geoSeq || !visible('vPick')) return;
+    if (res.every(r => r == null)) { geoHits = null; renderPicks(); return; }
+    const out = [];
+    for (const r of res) for (const f of (r && r.features) || []) {
+      const [lon, lat] = f.geometry.coordinates, pr = f.properties || {};
+      if (lat < AREA_BOX[0] || lat > AREA_BOX[2] || lon < AREA_BOX[1] || lon > AREA_BOX[3]) continue;
+      const ns = nearestStop([lat, lon]);
+      if (ns == null || ptDist([lat, lon], ns) > 3000) continue;   // trop loin de tout arrêt TILT
+      const nm = [].concat(pr.name || pr.label || '')[0], city = [].concat(pr.city || '')[0];
+      if (!nm) continue;
+      const name = pr._type === 'address' ? pr.label || nm : city && !nm.includes(city) ? `${nm}, ${city}` : nm;
+      const kind = pr._type === 'address' ? (pr.type === 'housenumber' ? 'Adresse' : pr.type === 'street' ? 'Rue' : 'Lieu') : [].concat(pr.category || [])[0] || 'Lieu';
+      if (!out.some(o => o.name === name)) out.push({k: 'pt', ll: [lat, lon], name, kind: String(kind), score: pr.score || 0});
+    }
+    geoHits = out.sort((a, b) => b.score - a.score).slice(0, 8);
+    renderPicks();
+  }, 350);
+}
 function openPick(role) {
   pickRole = role;
   $('pickTitle').textContent = role === 'to' ? 'Où vas-tu ?' : 'D’où pars-tu ?';
   $('pickQ').value = ''; $('pickMapWrap').hidden = true; $('pickMsg').textContent = '';
+  geoHits = []; geoSeq++;
   renderPicks(); show('vPick');
 }
 const fold = x => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[-'’.()]/g, ' ').replace(/\s+/g, ' ').trim();
 const STOP_ORDER = D.stops.map((n, s) => s).filter(s => GEO[s]).sort((a, b) => D.stops[a].localeCompare(D.stops[b], 'fr'));
+const PIN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>';
 function renderPicks() {
-  const q = fold($('pickQ').value), row = (pl, extra) => {
+  const q = fold($('pickQ').value), words = q.split(' ').filter(Boolean);
+  const row = (pl, sub) => {
     const fl = pl.k === 'stop' ? ORDER.filter(l => SERVES[pl.s] && SERVES[pl.s].has(l)).map(l => flag(l)).join('') : '';
-    return `<li><button type="button" data-p='${esc(JSON.stringify(pl))}'><span>${esc(placeName(pl))}${extra || ''}</span><span class="fl">${fl}</span></button></li>`;
+    const data = pl.k === 'stop' ? {k: 'stop', s: pl.s} : placeOf(pl);
+    return `<li><button type="button" data-p='${esc(JSON.stringify(data))}'><span class="pl">${pl.k === 'pt' ? PIN : ''}<span>${esc(placeName(pl))}${sub ? `<small>${esc(sub)}</small>` : ''}</span></span><span class="fl">${fl}</span></button></li>`;
   };
+  const near = pl => { const s = nearestStop(pl.ll); return s == null ? '' : `Arrêt le plus proche : ${D.stops[s]} (${Math.round(ptDist(pl.ll, s) / 10) * 10} m)`; };
+  const sec = t => `<li class="sec">${t}</li>`;
   let html = '';
-  if (!q && recent.length) html += `<li><h2>Récents</h2></li>` + recent.map(pl => row(pl)).join('') + `<li><h2>Tous les arrêts</h2></li>`;
-  const words = q.split(' ').filter(Boolean);
-  const hits = STOP_ORDER.filter(s => { const n = fold(D.stops[s]); return words.every(w => n.includes(w)); });
-  html += hits.length ? hits.map(s => row({k: 'stop', s})).join('') : '<li class="nearmsg">Aucun arrêt ne correspond.</li>';
+  if (!q) {
+    if (recent.length) html += sec('Récents') + recent.map(pl => row(pl, pl.k === 'pt' ? near(pl) : '')).join('');
+    html += sec('Lieux') + PLACES.map(pl => row(pl, near(pl))).join('');
+    html += sec('Tous les arrêts') + STOP_ORDER.map(s => row({k: 'stop', s})).join('');
+  } else {
+    const match = txt => { const n = fold(txt); return words.every(w => n.includes(w)); };
+    const places = PLACES.filter(pl => match(pl.name + ' ' + pl.kw));
+    const stops = STOP_ORDER.filter(s => match(D.stops[s]));
+    if (places.length) html += sec('Lieux') + places.map(pl => row(pl, near(pl))).join('');
+    if (stops.length) html += sec('Arrêts') + stops.map(s => row({k: 'stop', s})).join('');
+    if (geoHits === null) html += sec('Adresses et lieux') + '<li class="nearmsg">Recherche d’adresses indisponible (connexion ?).</li>';
+    else if (geoHits.length) html += sec('Adresses et lieux') + geoHits.map(pl => row(pl, `${pl.kind[0].toUpperCase() + pl.kind.slice(1)} · ${near(pl)}`)).join('');
+    else if (!places.length && !stops.length) html += `<li class="nearmsg">${q.length < 3 ? 'Tape au moins 3 lettres.' : 'Recherche…'}</li>`;
+  }
   $('pickList').innerHTML = html;
 }
 function choose(pl) {
@@ -1252,6 +1351,7 @@ $('pickMapBtn').addEventListener('click', () => {
     if (!pickMap) {
       const cur0 = plan[pickRole] && plan[pickRole].k !== 'me' ? (plan[pickRole].ll || stopLL(plan[pickRole].s)) : myLL ? myLL.ll : [48.7325, -3.456];
       pickMap = L.map('pickMap', {zoomSnap: .5}).setView(cur0, 15);
+      requestAnimationFrame(() => { pickMap.invalidateSize(); pickMap.setView(cur0, 15, {animate: false}); });
       pickMap.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
       addTiles(L, pickMap);
       for (const s of STOP_ORDER) L.circleMarker(stopLL(s), {radius: 4, color: '#777', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false}).addTo(pickMap);
@@ -1266,7 +1366,7 @@ $('pickOk').addEventListener('click', () => {
   choose({k: 'pt', ll, name: s != null ? `Près de ${D.stops[s]}` : 'Point sur la carte'});
 });
 $('pickMe').addEventListener('click', () => choose({k: 'me'}));
-$('pickQ').addEventListener('input', renderPicks);
+$('pickQ').addEventListener('input', () => { renderPicks(); searchIGN($('pickQ').value); });
 $('pickList').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) choose(JSON.parse(b.dataset.p)); });
 $('pickBack').addEventListener('click', () => plan.to ? (renderPlanHead(), show('vPlan')) : showHome());
 $('pFrom').addEventListener('click', () => openPick('from'));
