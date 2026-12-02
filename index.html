@@ -171,7 +171,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
     <div class="bar"><button id="nearBack" class="back" type="button" aria-label="Retour">‹</button><h1>Autour de moi</h1></div>
     <p id="nearMsg" class="nearmsg" aria-live="polite"></p>
     <ul id="nearList" class="near"></ul>
-    <p class="hint" style="margin-top:14px">Distances à vol d'oiseau, temps de marche estimé. Positions des arrêts : © les contributeurs d'OpenStreetMap. Ta position reste sur ton téléphone.</p>
+    <p class="hint" style="margin-top:14px">Distances à vol d'oiseau, temps de marche estimé. Positions des arrêts : données officielles TILT (transport.data.gouv.fr). Ta position reste sur ton téléphone.</p>
   </section>
 
   <section id="vProfile" hidden>
@@ -413,8 +413,8 @@ $('linesBack').addEventListener('click', showHome);
 $('add').addEventListener('click', showLines);
 
 // ---- arrêt le plus proche (GPS) ----
-// positions des arrêts : intégrées à data.js si disponibles, sinon téléchargées une fois depuis
-// OpenStreetMap pour toute la zone du Trégor (ta position n'est pas envoyée), puis gardées en mémoire
+// positions des arrêts : intégrées à data.js (GTFS officiel TILT, tools/geo_gtfs.py) ; à défaut,
+// téléchargées une fois depuis OpenStreetMap pour toute la zone du Trégor (ta position n'est pas envoyée), puis gardées en mémoire
 let GEO = D.geo || (store.get('geo', null) || {}).g || {};
 const OVERPASS = [   // serveur principal puis miroirs, essayés dans l'ordre
   'https://overpass-api.de/api/interpreter',

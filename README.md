@@ -16,9 +16,9 @@ Ouvrir `index.html` dans un navigateur (aucun serveur ni dépendance nécessaire
 - Profil : pseudo et photo (rond en haut à droite de l'accueil), gardés uniquement dans le navigateur ;
   la photo est recadrée en carré 256 px avant d'être enregistrée.
 - « Arrêt le plus proche » : avec le GPS du téléphone, les 4 arrêts les plus proches (distance, temps de marche
-  estimé, lien d'itinéraire à pied) et le prochain bus de chaque ligne. Les positions des arrêts viennent
-  d'OpenStreetMap : téléchargées une fois par le navigateur pour toute la zone du Trégor (la position de
-  l'utilisateur n'est pas envoyée), ou intégrées à `data.js` avec `tools/geo.py`.
+  estimé, lien d'itinéraire à pied) et le prochain bus de chaque ligne. Les positions des arrêts sont
+  celles des données officielles TILT (GTFS publié sur transport.data.gouv.fr), intégrées à `data.js` par
+  `tools/geo_gtfs.py` : tout se calcule dans le téléphone, la position de l'utilisateur n'est envoyée nulle part.
 - Tient compte des jours (L-V, samedi, dimanche), des jours fériés et des vacances scolaires zone B :
   ligne C et courses « période scolaire » uniquement en période scolaire, ligne G le dimanche soir avant
   un jour de classe, lignes D/E PRO du lundi au vendredi, arrêts non desservis à Trégastel le lundi (marché),
