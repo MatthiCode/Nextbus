@@ -104,6 +104,21 @@ h2{font:700 15px/1.2 "Source Sans 3",system-ui,sans-serif;color:var(--soft);marg
 .field input:focus{outline:none;border-color:var(--red)}
 .done{background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 28px;font-weight:700;font-size:17px;cursor:pointer}
 .msg{min-height:1.4em;color:var(--soft);font-size:14px;margin:0}
+.gps{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 14px;border:0;border-radius:14px;background:var(--red);color:#fff;padding:13px;font-weight:700;font-size:17px;cursor:pointer}
+.gps:hover{filter:brightness(1.08)}
+.near{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:12px}
+.near>li{border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.near .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.near .top b{font:800 21px/1.15 "Fira Sans Condensed",sans-serif}
+.near .dist{white-space:nowrap;font-weight:700;color:var(--red)}
+.near .walk{color:var(--soft);font-size:14px;margin:2px 0 8px}
+.near .walk a{color:inherit;font-weight:600}
+.near .opt{width:100%;display:flex;align-items:center;gap:10px;border:0;border-top:1px solid var(--line);background:none;padding:10px 2px;text-align:left;cursor:pointer;font-size:16px}
+.near .opt:hover{background:var(--card)}
+.near .opt>span:not(.flag){flex:1;min-width:0}
+.near .opt em{font-style:normal;font-weight:800;font-family:"Fira Sans Condensed",sans-serif;font-size:18px;white-space:nowrap}
+.near .opt small{display:block;color:var(--soft);font-size:13px}
+.nearmsg{color:var(--soft);margin:10px 0}
 .hintc{color:var(--soft);font-size:15px;margin:-2px 0 6px}
 .arr{margin-top:16px;padding-top:14px;border-top:1px solid rgb(255 255 255/.16);font-size:17px;color:#dcdcdc}
 .arr b{color:#fff}
@@ -129,7 +144,8 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 <div class="wrap">
   <section id="vLines" hidden>
     <div class="bar"><button id="linesBack" class="back" type="button" aria-label="Retour à mes arrêts" hidden>‹</button><span class="brand"><img class="lg-l" src="tilt-logo-light.png" alt="TILT" width="82" height="44"><img class="lg-d" src="tilt-logo-dark.png" alt="TILT" width="82" height="44"></span><h1>Prochain bus</h1></div>
-    <p class="hint">Choisis ta ligne</p>
+    <button class="gps" data-gps type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>Arrêt le plus proche</button>
+    <p class="hint">Ou choisis ta ligne</p>
     <ul id="lineList" class="lines"></ul>
   </section>
 
@@ -143,10 +159,18 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
   <section id="vHome" hidden>
     <div class="bar"><span class="brand"><img class="lg-l" src="tilt-logo-light.png" alt="TILT" width="82" height="44"><img class="lg-d" src="tilt-logo-dark.png" alt="TILT" width="82" height="44"></span><h1>Prochain bus</h1><button id="meBtn" class="me" type="button" aria-label="Mon profil"></button></div>
     <p id="hello" class="hello"></p><p id="helloSub"></p>
+    <button class="gps" data-gps type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>Arrêt le plus proche</button>
     <ul id="cards" class="cards"></ul>
     <button id="add" class="addbtn" type="button">+ Ajouter un arrêt</button>
     <p id="homeHint" class="hint" style="margin-top:12px">Touche un arrêt pour voir le détail du trajet.</p>
     <footer><span id="hStatus"></span> Horaires théoriques du guide TILT (1<sup>er</sup> sept. 2026 – 2 juil. 2027, vacances zone B). Temps réel : application Pysae.</footer>
+  </section>
+
+  <section id="vNear" hidden>
+    <div class="bar"><button id="nearBack" class="back" type="button" aria-label="Retour">‹</button><h1>Autour de moi</h1></div>
+    <p id="nearMsg" class="nearmsg" aria-live="polite"></p>
+    <ul id="nearList" class="near"></ul>
+    <p class="hint" style="margin-top:14px">Distances à vol d'oiseau, temps de marche estimé. Positions des arrêts : © les contributeurs d'OpenStreetMap. Ta position n'est envoyée nulle part.</p>
   </section>
 
   <section id="vProfile" hidden>
@@ -268,7 +292,7 @@ let cur = null, pickLine = null, pickDir = null, sel = 0, deps = [];
 const save = () => store.set('favs', favs);
 
 function show(v) {
-  for (const id of ['vLines', 'vStops', 'vHome', 'vDetail', 'vProfile']) $(id).hidden = id !== v;
+  for (const id of ['vLines', 'vStops', 'vHome', 'vDetail', 'vProfile', 'vNear']) $(id).hidden = id !== v;
   window.scrollTo(0, 0);
 }
 const visible = id => !$(id).hidden;
@@ -386,6 +410,62 @@ $('stopList').addEventListener('click', e => {
 $('toLines').addEventListener('click', showLines);
 $('linesBack').addEventListener('click', showHome);
 $('add').addEventListener('click', showLines);
+
+// ---- arrêt le plus proche (GPS) ----
+const GEO = D.geo || {};
+const COMBOS = {};   // arrêt -> [[ligne, direction], ...] qui y prennent des voyageurs
+for (const l of ORDER) for (const v of DIRS[l] || []) for (const sid of stopsOf(l, v)) (COMBOS[sid] ||= []).push([l, v]);
+function meters(a, b, c, d) {
+  const R = 6371000, r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r;
+  return Math.hypot(x, y) * R;
+}
+let nearFrom = 'vHome', watchTimer = 0;
+function showNear(from) {
+  nearFrom = from; $('nearList').innerHTML = ''; show('vNear');
+  if (!navigator.geolocation) { $('nearMsg').textContent = 'Ton navigateur ne donne pas accès à la position.'; return; }
+  if (!Object.keys(GEO).length) { $('nearMsg').textContent = 'Les positions des arrêts ne sont pas encore disponibles.'; return; }
+  $('nearMsg').textContent = 'Recherche de ta position…';
+  navigator.geolocation.getCurrentPosition(pos => renderNear(pos.coords), err => {
+    $('nearMsg').textContent = err.code === 1
+      ? 'Localisation refusée. Autorise la position pour ce site dans les réglages de ton navigateur, puis réessaie.'
+      : 'Position introuvable pour le moment. Vérifie que le GPS est activé et réessaie.';
+  }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
+}
+function renderNear(c) {
+  const now = new Date();
+  const list = Object.entries(GEO).filter(([sid]) => COMBOS[sid]).map(([sid, pts]) => {
+    let best = Infinity, at = pts[0];
+    for (const p of pts) { const m = meters(c.latitude, c.longitude, p[0], p[1]); if (m < best) { best = m; at = p; } }
+    return {sid: +sid, m: best, at};
+  }).sort((a, b) => a.m - b.m).slice(0, 4);
+  const acc = Math.round(c.accuracy || 0);
+  $('nearMsg').textContent = list.length ? `Position trouvée${acc ? ` (précision ± ${acc} m)` : ''}. Touche une ligne pour l'ajouter à tes arrêts.` : 'Aucun arrêt trouvé.';
+  $('nearList').innerHTML = list.map(({sid, m, at}) => {
+    const dist = m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`;
+    const walk = Math.max(1, Math.round(m * 1.3 / 80));
+    const far = m > 5000;
+    const opts = COMBOS[sid].map(([l, v]) => [l, v, departures({l, v, s: sid}, now, 1)[0]])
+      .sort((a, b) => (a[2] ? a[2].ts : 1e9) - (b[2] ? b[2].ts : 1e9)).map(([l, v, x]) => {
+      const when = !x ? '—' : x.k === 0 ? hhmm(x.m) : `${x.k === 1 ? 'demain' : DAYS[x.date.getDay()]} ${hhmm(x.m)}`;
+      const rel = x && x.k === 0 ? (x.ts < 60 ? `dans ${x.ts} min` : `dans ${Math.floor(x.ts / 60)} h ${String(x.ts % 60).padStart(2, '0')}`) : '';
+      return `<button type="button" class="opt" data-s="${sid}" data-l="${l}" data-v="${esc(v)}">${flag(l)}<span>vers ${esc(v)}${rel ? `<small>${rel}</small>` : ''}</span><em>${esc(when)}</em></button>`;
+    }).join('');
+    const maps = `https://www.google.com/maps/dir/?api=1&destination=${at[0]},${at[1]}&travelmode=walking`;
+    return `<li><div class="top"><b>${esc(D.stops[sid])}</b><span class="dist">${dist}</span></div><div class="walk">${far ? 'Trop loin pour y aller à pied' : `Environ ${walk} min à pied`} · <a href="${maps}" target="_blank" rel="noopener">Itinéraire</a></div>${opts}</li>`;
+  }).join('');
+}
+document.querySelectorAll('[data-gps]').forEach(b => {
+  b.hidden = !Object.keys(GEO).length;   // bouton masqué tant que data.js n'a pas les positions des arrêts
+  b.addEventListener('click', () => showNear(visible('vLines') ? 'vLines' : 'vHome'));
+});
+$('nearBack').addEventListener('click', () => nearFrom === 'vLines' ? showLines() : showHome());
+$('nearList').addEventListener('click', e => {
+  const b = e.target.closest('button.opt'); if (!b) return;
+  const c = {l: b.dataset.l, v: b.dataset.v, s: +b.dataset.s};
+  let f = favs.find(x => same(x, c));
+  if (!f) { favs.push(c); save(); f = c; }
+  showDetail(f);
+});
 
 // ---- profil : pseudo + photo, gardés dans le navigateur ----
 let profile = store.get('profile', {}) || {};
