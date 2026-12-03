@@ -28,6 +28,14 @@ et le fond de plan « Plan IGN » de la Géoplateforme de l'IGN, libre et sans c
   théoriques à ± 2 min) et affiche l'heure corrigée avec un point vert « en direct » et le retard. Sans flux
   (hors connexion, course non suivie), elle affiche l'horaire théorique. La version `.pb` du même flux
   n'est pas mise à jour en journée, d'où le choix du JSON.
+- Infos trafic : les perturbations publiées par TILT dans ce même flux (alertes GTFS-RT : titre, texte,
+  période, lignes ou arrêts concernés, type : déviation, arrêt déplacé, service interrompu…) s'affichent en
+  encadré, rouge si le service est touché, jaune sinon, avec le texte complet au toucher. Sur l'accueil :
+  celles qui concernent tes arrêts ; sur la liste des lignes : celles de tout le réseau et un badge par ligne
+  touchée (« à venir » si elle commence plus tard, jusqu'à 7 jours avant) ; sur la page d'un arrêt, de la
+  ligne et sur la carte : celles de la ligne ; dans « Où vas-tu ? » : celles des bus de chaque trajet proposé,
+  à l'heure du trajet. Une alerte sur un arrêt seul est rattachée aux lignes qui y passent. Sans alerte, rien
+  ne s'affiche.
 - Page des arrêts d'une ligne : les bus qui roulent dans ce sens sont placés sur le tracé, entre le dernier
   arrêt passé et le prochain (en direct ou estimé) ; en bas, « Bus en circulation » donne le trajet complet de
   chaque bus avec ses heures (arrêts passés en gris). Toucher un bus sur le tracé ouvre son trajet. Tout en

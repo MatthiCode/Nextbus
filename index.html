@@ -240,6 +240,23 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 .runs .trip .r{font-size:16px;padding:10px 6px 10px 0}
 .runs .trip li.busrow .bx{border-bottom:0;border-radius:10px}
 .map.small{height:340px}
+.alerts{margin:12px 0 4px;display:grid;gap:8px}
+.alerts:empty{display:none}
+.alert{border-radius:12px;background:light-dark(#fff3cd,#3a2f0b);color:light-dark(#5c4400,#ffe08a);border:1px solid light-dark(#f0d58a,#6b5310)}
+.alert.hi{background:light-dark(#fde2e4,#3d1418);color:light-dark(#7a0d1b,#ffb3bb);border-color:light-dark(#f3b3ba,#6e1f28)}
+.alert summary{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;list-style:none;font-size:15px;line-height:1.35}
+.alert summary::-webkit-details-marker{display:none}
+.alert summary>svg{flex:none;margin-top:1px}
+.alert summary b{display:block}
+.alert summary small{display:block;font-size:13px;opacity:.85}
+.alert .fl{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.alert .fl .flag{transform:scale(.8);transform-origin:left center;margin-right:-6px}
+.alert .ab{padding:0 12px 12px 44px;font-size:14px;line-height:1.45;white-space:pre-line}
+.alert .ab a{color:inherit;font-weight:700}
+.lines .pert{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:13px;font-weight:700;color:light-dark(#8a5a00,#ffd060)}
+.lines .pert.hi{color:light-dark(#b00c22,#ff8f9c)}
+.plans .pw{display:flex;gap:6px;align-items:flex-start;margin:8px 0 0;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.35;background:light-dark(#fff3cd,#3a2f0b);color:light-dark(#5c4400,#ffe08a)}
+.plans .pw.hi{background:light-dark(#fde2e4,#3d1418);color:light-dark(#7a0d1b,#ffb3bb)}
 .warn{background:#fff3cd;color:#5c4400;padding:10px 12px;border-radius:10px;margin-top:14px;font-size:15px}
 </style>
 <style>/* Leaflet 1.9.4 (BSD-2-Clause) */.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0;}.leaflet-container{overflow:hidden;}.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none;}.leaflet-tile::selection{background:transparent;}.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast;}.leaflet-safari .leaflet-tile-container{width:1600px;height:1600px;-webkit-transform-origin:0 0;}.leaflet-marker-icon,.leaflet-marker-shadow{display:block;}.leaflet-container .leaflet-overlay-pane svg{max-width:none !important;max-height:none !important;}.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img,.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-image-layer,.leaflet-container .leaflet-tile{max-width:none !important;max-height:none !important;width:auto;padding:0;}.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter;}.leaflet-container.leaflet-touch-zoom{-ms-touch-action:pan-x pan-y;touch-action:pan-x pan-y;}.leaflet-container.leaflet-touch-drag{-ms-touch-action:pinch-zoom;touch-action:none;touch-action:pinch-zoom;}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{-ms-touch-action:none;touch-action:none;}.leaflet-container{-webkit-tap-highlight-color:transparent;}.leaflet-container a{-webkit-tap-highlight-color:rgba(51,181,229,0.4);}.leaflet-tile{filter:inherit;visibility:hidden;}.leaflet-tile-loaded{visibility:inherit;}.leaflet-zoom-box{width:0;height:0;-moz-box-sizing:border-box;box-sizing:border-box;z-index:800;}.leaflet-overlay-pane svg{-moz-user-select:none;}.leaflet-pane{z-index:400;}.leaflet-tile-pane{z-index:200;}.leaflet-overlay-pane{z-index:400;}.leaflet-shadow-pane{z-index:500;}.leaflet-marker-pane{z-index:600;}.leaflet-tooltip-pane{z-index:650;}.leaflet-popup-pane{z-index:700;}.leaflet-map-pane canvas{z-index:100;}.leaflet-map-pane svg{z-index:200;}.leaflet-vml-shape{width:1px;height:1px;}.lvml{behavior:url(#default#VML);display:inline-block;position:absolute;}.leaflet-control{position:relative;z-index:800;pointer-events:visiblePainted;pointer-events:auto;}.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none;}.leaflet-top{top:0;}.leaflet-right{right:0;}.leaflet-bottom{bottom:0;}.leaflet-left{left:0;}.leaflet-control{float:left;clear:both;}.leaflet-right .leaflet-control{float:right;}.leaflet-top .leaflet-control{margin-top:10px;}.leaflet-bottom .leaflet-control{margin-bottom:10px;}.leaflet-left .leaflet-control{margin-left:10px;}.leaflet-right .leaflet-control{margin-right:10px;}.leaflet-fade-anim .leaflet-popup{opacity:0;-webkit-transition:opacity 0.2s linear;-moz-transition:opacity 0.2s linear;transition:opacity 0.2s linear;}.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1;}.leaflet-zoom-animated{-webkit-transform-origin:0 0;-ms-transform-origin:0 0;transform-origin:0 0;}svg.leaflet-zoom-animated{will-change:transform;}.leaflet-zoom-anim .leaflet-zoom-animated{-webkit-transition:-webkit-transform 0.25s cubic-bezier(0,0,0.25,1);-moz-transition:-moz-transform 0.25s cubic-bezier(0,0,0.25,1);transition:transform 0.25s cubic-bezier(0,0,0.25,1);}.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{-webkit-transition:none;-moz-transition:none;transition:none;}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden;}.leaflet-interactive{cursor:pointer;}.leaflet-grab{cursor:-webkit-grab;cursor:-moz-grab;cursor:grab;}.leaflet-crosshair,.leaflet-crosshair .leaflet-interactive{cursor:crosshair;}.leaflet-popup-pane,.leaflet-control{cursor:auto;}.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-grab .leaflet-interactive,.leaflet-dragging .leaflet-marker-draggable{cursor:move;cursor:-webkit-grabbing;cursor:-moz-grabbing;cursor:grabbing;}.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-image-layer,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none;}.leaflet-marker-icon.leaflet-interactive,.leaflet-image-layer.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto;}.leaflet-container{background:#ddd;outline-offset:1px;}.leaflet-container a{color:#0078A8;}.leaflet-zoom-box{border:2px dotted #38f;background:rgba(255,255,255,0.5);}.leaflet-container{font-family:"Helvetica Neue",Arial,Helvetica,sans-serif;font-size:12px;font-size:0.75rem;line-height:1.5;}.leaflet-bar{box-shadow:0 1px 5px rgba(0,0,0,0.65);border-radius:4px;}.leaflet-bar a{background-color:#fff;border-bottom:1px solid #ccc;width:26px;height:26px;line-height:26px;display:block;text-align:center;text-decoration:none;color:black;}.leaflet-bar a,.leaflet-control-layers-toggle{background-position:50% 50%;background-repeat:no-repeat;display:block;}.leaflet-bar a:hover,.leaflet-bar a:focus{background-color:#f4f4f4;}.leaflet-bar a:first-child{border-top-left-radius:4px;border-top-right-radius:4px;}.leaflet-bar a:last-child{border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-bottom:none;}.leaflet-bar a.leaflet-disabled{cursor:default;background-color:#f4f4f4;color:#bbb;}.leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px;}.leaflet-touch .leaflet-bar a:first-child{border-top-left-radius:2px;border-top-right-radius:2px;}.leaflet-touch .leaflet-bar a:last-child{border-bottom-left-radius:2px;border-bottom-right-radius:2px;}.leaflet-control-zoom-in,.leaflet-control-zoom-out{font:bold 18px 'Lucida Console',Monaco,monospace;text-indent:1px;}.leaflet-touch .leaflet-control-zoom-in,.leaflet-touch .leaflet-control-zoom-out{font-size:22px;}.leaflet-control-layers{box-shadow:0 1px 5px rgba(0,0,0,0.4);background:#fff;border-radius:5px;}.leaflet-control-layers-toggle{background-image:url(images/layers.png);width:36px;height:36px;}.leaflet-retina .leaflet-control-layers-toggle{background-image:url(images/layers-2x.png);background-size:26px 26px;}.leaflet-touch .leaflet-control-layers-toggle{width:44px;height:44px;}.leaflet-control-layers .leaflet-control-layers-list,.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none;}.leaflet-control-layers-expanded .leaflet-control-layers-list{display:block;position:relative;}.leaflet-control-layers-expanded{padding:6px 10px 6px 6px;color:#333;background:#fff;}.leaflet-control-layers-scrollbar{overflow-y:scroll;overflow-x:hidden;padding-right:5px;}.leaflet-control-layers-selector{margin-top:2px;position:relative;top:1px;}.leaflet-control-layers label{display:block;font-size:13px;font-size:1.08333em;}.leaflet-control-layers-separator{height:0;border-top:1px solid #ddd;margin:5px -10px 5px -6px;}.leaflet-default-icon-path{background-image:url(images/marker-icon.png);}.leaflet-container .leaflet-control-attribution{background:#fff;background:rgba(255,255,255,0.8);margin:0;}.leaflet-control-attribution,.leaflet-control-scale-line{padding:0 5px;color:#333;line-height:1.4;}.leaflet-control-attribution a{text-decoration:none;}.leaflet-control-attribution a:hover,.leaflet-control-attribution a:focus{text-decoration:underline;}.leaflet-attribution-flag{display:inline !important;vertical-align:baseline !important;width:1em;height:0.6669em;}.leaflet-left .leaflet-control-scale{margin-left:5px;}.leaflet-bottom .leaflet-control-scale{margin-bottom:5px;}.leaflet-control-scale-line{border:2px solid #777;border-top:none;line-height:1.1;padding:2px 5px 1px;white-space:nowrap;-moz-box-sizing:border-box;box-sizing:border-box;background:rgba(255,255,255,0.8);text-shadow:1px 1px #fff;}.leaflet-control-scale-line:not(:first-child){border-top:2px solid #777;border-bottom:none;margin-top:-2px;}.leaflet-control-scale-line:not(:first-child):not(:last-child){border-bottom:2px solid #777;}.leaflet-touch .leaflet-control-attribution,.leaflet-touch .leaflet-control-layers,.leaflet-touch .leaflet-bar{box-shadow:none;}.leaflet-touch .leaflet-control-layers,.leaflet-touch .leaflet-bar{border:2px solid rgba(0,0,0,0.2);background-clip:padding-box;}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px;}.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:12px;}.leaflet-popup-content{margin:13px 24px 13px 20px;line-height:1.3;font-size:13px;font-size:1.08333em;min-height:1px;}.leaflet-popup-content p{margin:17px 0;margin:1.3em 0;}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none;}.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);transform:rotate(45deg);}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:white;color:#333;box-shadow:0 3px 14px rgba(0,0,0,0.4);}.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;color:#757575;text-decoration:none;background:transparent;}.leaflet-container a.leaflet-popup-close-button:hover,.leaflet-container a.leaflet-popup-close-button:focus{color:#585858;}.leaflet-popup-scrolled{overflow:auto;}.leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom:1;}.leaflet-oldie .leaflet-popup-tip{width:24px;margin:0 auto;-ms-filter:"progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678,M12=0.70710678,M21=-0.70710678,M22=0.70710678)";filter:progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678,M12=0.70710678,M21=-0.70710678,M22=0.70710678);}.leaflet-oldie .leaflet-control-zoom,.leaflet-oldie .leaflet-control-layers,.leaflet-oldie .leaflet-popup-content-wrapper,.leaflet-oldie .leaflet-popup-tip{border:1px solid #999;}.leaflet-div-icon{background:#fff;border:1px solid #666;}.leaflet-tooltip{position:absolute;padding:6px;background-color:#fff;border:1px solid #fff;border-radius:3px;color:#222;white-space:nowrap;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,0.4);}.leaflet-tooltip.leaflet-interactive{cursor:pointer;pointer-events:auto;}.leaflet-tooltip-top:before,.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{position:absolute;pointer-events:none;border:6px solid transparent;background:transparent;content:"";}.leaflet-tooltip-bottom{margin-top:6px;}.leaflet-tooltip-top{margin-top:-6px;}.leaflet-tooltip-bottom:before,.leaflet-tooltip-top:before{left:50%;margin-left:-6px;}.leaflet-tooltip-top:before{bottom:0;margin-bottom:-12px;border-top-color:#fff;}.leaflet-tooltip-bottom:before{top:0;margin-top:-12px;margin-left:-6px;border-bottom-color:#fff;}.leaflet-tooltip-left{margin-left:-6px;}.leaflet-tooltip-right{margin-left:6px;}.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{top:50%;margin-top:-6px;}.leaflet-tooltip-left:before{right:0;margin-right:-12px;border-left-color:#fff;}.leaflet-tooltip-right:before{left:0;margin-left:-12px;border-right-color:#fff;}</style>
@@ -250,12 +267,14 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
     <div class="bar"><button id="linesBack" class="back" type="button" aria-label="Retour à mes arrêts" hidden>‹</button><span class="brand"><img class="lg-l" src="tilt-logo-light.png" alt="TILT" width="82" height="44"><img class="lg-d" src="tilt-logo-dark.png" alt="TILT" width="82" height="44"></span><h1>Prochain bus</h1></div>
     <button class="where" data-plan type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Où vas-tu ?</button>
     <button class="gps" data-gps type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>Arrêt le plus proche</button>
+    <div id="lAlerts" class="alerts"></div>
     <p class="hint">Ou choisis ta ligne</p>
     <ul id="lineList" class="lines"></ul>
   </section>
 
   <section id="vStops" hidden>
     <div class="bar"><button id="toLines" class="back" type="button" aria-label="Retour aux lignes">‹</button><span id="stopsFlag"></span><h1 id="stopsTitle"></h1></div>
+    <div id="sAlerts" class="alerts"></div>
     <div id="seg" class="seg" role="group" aria-label="Direction"></div>
     <p class="hint">Choisis ton arrêt</p>
     <ol id="stopList" class="route"></ol>
@@ -268,6 +287,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
   <section id="vHome" hidden>
     <div class="bar"><span class="brand"><img class="lg-l" src="tilt-logo-light.png" alt="TILT" width="82" height="44"><img class="lg-d" src="tilt-logo-dark.png" alt="TILT" width="82" height="44"></span><h1>Prochain bus</h1><button id="meBtn" class="me" type="button" aria-label="Mon profil"></button></div>
     <p id="hello" class="hello"></p><p id="helloSub"></p>
+    <div id="hAlerts" class="alerts"></div>
     <button class="where" data-plan type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Où vas-tu ?</button>
     <button class="gps" data-gps type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>Arrêt le plus proche</button>
     <ul id="cards" class="cards"></ul>
@@ -287,6 +307,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
     <div class="bar"><button id="mapBack" class="back" type="button" aria-label="Retour">‹</button><span id="mFlag"></span><h1 id="mTitle"></h1></div>
     <div id="map" class="map"><button id="fitBtn" class="fit" type="button" aria-label="Voir toute la ligne" title="Voir toute la ligne"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="locate" class="locate" type="button" aria-label="Ma position" title="Ma position"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
     <p id="mapMsg" class="nearmsg" aria-live="polite"></p>
+    <div id="mAlerts" class="alerts"></div>
     <h2>Bus en circulation</h2>
     <ul id="busList" class="buses"></ul>
     <p class="legend"><i class="dot"></i>En direct : position calculée avec les heures de passage en temps réel du flux officiel TILT. Sans point vert : position estimée d'après les horaires. Le flux officiel ne publie pas la position GPS des bus, la position est donc approximative.</p>
@@ -340,6 +361,7 @@ footer{margin-top:26px;font-size:13px;color:var(--soft);line-height:1.5}
 
   <section id="vDetail" hidden>
     <div class="head"><button id="toHome" class="back" type="button" aria-label="Retour à mes arrêts">‹</button><span id="hFlag"></span><div><b id="hStop"></b><span id="hDir"></span></div><button id="remove" class="chg" type="button">Retirer</button></div>
+    <div id="dAlerts" class="alerts"></div>
     <div id="panel" class="panel" aria-live="polite"></div>
     <button id="toMap" class="mapbtn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M15 4.5 9 2.4 3 4.6v17l6-2.2 6 2.1 6-2.2v-17zM10 4.6l4 1.4v13.4l-4-1.4z"/></svg>Voir les bus sur la carte</button>
     <div id="nextWrap"><h2>Passages suivants</h2><div id="nextList" class="next"></div></div>
@@ -424,7 +446,7 @@ const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTi
 // il donne, pour chaque course en cours, l'heure prévue à ses prochains arrêts (pas la position GPS des bus)
 const RT_URL = 'https://www.korrigo.bzh/ftp/OPENDATA/gtfsrt/TILT.GtfsRt.json';
 const RT_LINE = {'Le Macareux': ['MAC'], 'Marché': ['MPEN', 'MTRE', 'MROS', 'MLAN', 'MPLO']};
-const RT = {live: new Map(), ok: false, err: false, at: 0, busy: false};
+const RT = {live: new Map(), alerts: [], ok: false, err: false, at: 0, busy: false};
 // live : course -> {p: Map(position dans x -> heure prévue en s), d: retard au prochain arrêt (s), f: position du prochain arrêt}
 async function pollRT() {
   if (RT.busy || document.hidden || !D.gs) return;
@@ -437,13 +459,14 @@ async function pollRT() {
     RT.ok = true; RT.err = false; RT.at = Date.now();
   } catch (e) {
     RT.err = true;
-    if (Date.now() - RT.at > 300000) { RT.live = new Map(); RT.ok = false; }   // plus de 5 min sans nouvelles : on oublie
+    if (Date.now() - RT.at > 300000) { RT.live = new Map(); RT.alerts = []; RT.ok = false; }   // plus de 5 min sans nouvelles : on oublie
   } finally { clearTimeout(timer); RT.busy = false; tick(); }
 }
 function readRT(feed) {
   const now = new Date(), nowS = now.getTime() / 1000, m0 = midnight(now), live = new Map(), when = new Map();
-  const today = D.trips.filter(t => runs(t, now));
+  const today = D.trips.filter(t => runs(t, now)), alerts = new Map();
   for (const e of feed.entity || []) {
+    if (e.alert && !e.is_deleted) { const a = readAlert(e, nowS); if (a) alerts.set(a.id, a); }
     const tu = e.trip_update;
     if (!tu || e.is_deleted || !tu.trip) continue;
     if (tu.timestamp && nowS - tu.timestamp > 1200) continue;   // prévision vieille de plus de 20 min
@@ -473,7 +496,80 @@ function readRT(feed) {
     when.set(best, ts);
   }
   RT.live = live;
+  RT.alerts = [...alerts.values()].sort((a, b) => (b.hi - a.hi) || (a.from - b.from));
 }
+
+// ---- infos trafic : alertes publiées par TILT dans le même flux (champ « alert » du GTFS-RT) ----
+const EFFECT_N = [null, 'NO_SERVICE', 'REDUCED_SERVICE', 'SIGNIFICANT_DELAYS', 'DETOUR', 'ADDITIONAL_SERVICE', 'MODIFIED_SERVICE', 'OTHER_EFFECT', 'UNKNOWN_EFFECT', 'STOP_MOVED', 'NO_EFFECT', 'ACCESSIBILITY_ISSUE'];
+const EFFECT = {NO_SERVICE: 'Service interrompu', REDUCED_SERVICE: 'Service réduit', SIGNIFICANT_DELAYS: 'Retards importants', DETOUR: 'Déviation',
+  ADDITIONAL_SERVICE: 'Service renforcé', MODIFIED_SERVICE: 'Service modifié', STOP_MOVED: 'Arrêt déplacé', ACCESSIBILITY_ISSUE: 'Accessibilité'};
+const HI = new Set(['NO_SERVICE', 'REDUCED_SERVICE', 'SIGNIFICANT_DELAYS', 'DETOUR', 'STOP_MOVED']);
+const pick = (o, ...k) => { for (const x of k) if (o && o[x] != null) return o[x]; };
+function trText(v) {   // texte traduit : le français de préférence
+  if (!v) return '';
+  if (typeof v === 'string') return v.trim();
+  const list = pick(v, 'translation') || [];
+  const f = list.find(x => /^fr/i.test(x.language || '')) || list.find(x => !x.language) || list[0];
+  return f && f.text ? String(f.text).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim() : '';
+}
+function readAlert(e, nowS) {
+  const a = e.alert;
+  // période en cours, ou qui commence dans les 7 jours
+  const per = (pick(a, 'active_period', 'activePeriod') || []).map(p => ({s: +(p.start || 0), e: +(p.end || 0)})).filter(p => !p.e || p.e > nowS).sort((x, y) => x.s - y.s);
+  if ((pick(a, 'active_period', 'activePeriod') || []).length && (!per.length || per[0].s > nowS + 7 * 86400)) return null;
+  let title = trText(pick(a, 'header_text', 'headerText')), text = trText(pick(a, 'description_text', 'descriptionText'));
+  if (!title && !text) return null;
+  if (!title) { const parts = text.split('\n'); title = parts.shift(); text = parts.join('\n').trim(); }
+  if (text === title) text = '';
+  const lines = new Set(), stops = new Set();
+  let net = false, seen = false;
+  for (const ie of pick(a, 'informed_entity', 'informedEntity') || []) {
+    const r = pick(ie, 'route_id', 'routeId') ?? pick(ie.trip, 'route_id', 'routeId'), st = pick(ie, 'stop_id', 'stopId');
+    if (r != null) for (const l of RT_LINE[r] || [r]) if (LINES[l]) { lines.add(l); seen = true; }
+    if (st != null && D.gs[st] != null) { stops.add(D.gs[st]); seen = true; }
+    if (r == null && st == null && !ie.trip) net = true;
+  }
+  if (!seen) net = true;
+  // alerte sur un arrêt seulement : on la rattache aux lignes qui y passent
+  const only = !lines.size && stops.size > 0;
+  if (only) for (const l of ORDER) for (const v of DIRS[l] || []) if (stopsOf(l, v, true).some(x => stops.has(x))) lines.add(l);
+  let ef = pick(a, 'effect'); if (typeof ef === 'number') ef = EFFECT_N[ef];
+  const url = trText(pick(a, 'url'));
+  return {id: e.id || title, title, text, url: /^https?:\/\//.test(url) ? url : '', lines: ORDER.filter(l => lines.has(l)), stops: [...stops], only, net,
+    ef: EFFECT[ef] || '', hi: HI.has(ef) ? 1 : 0, from: per.length ? per[0].s : 0, to: per.length ? per[0].e : 0};
+}
+// alertes qui concernent une ligne (et, si donnés, ses arrêts), à un instant donné
+function alertsFor(l, sids, at) {
+  const t = at || Date.now() / 1000;
+  return RT.alerts.filter(a => (!a.from || a.from <= t + (at ? 0 : 7 * 86400)) && (!a.to || a.to > t) &&
+    (a.net || (a.only ? (sids ? a.stops.some(s => sids.includes(s)) : a.lines.includes(l)) : a.lines.includes(l))));
+}
+const activeNow = a => !a.from || a.from <= Date.now() / 1000;
+function period(a) {
+  const nowS = Date.now() / 1000, dt = x => { const d = new Date(x * 1000), day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const k = Math.round((day - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5);
+    return { day: k === 0 ? "aujourd'hui" : k === 1 ? 'demain' : fmtDate(day), hm: hhmm(d.getHours() * 60 + d.getMinutes()) }; };
+  if (a.from > nowS) { const f = dt(a.from); return `À partir de ${f.day === "aujourd'hui" || f.day === 'demain' ? f.day : 'ce ' + f.day} à ${f.hm}` + (a.to ? (x => `, jusqu'${x.day === f.day ? 'à' : (x.day === 'demain' ? 'à demain' : 'au ' + x.day) + ' à'} ${x.hm}`)(dt(a.to)) : ''); }
+  if (a.to) { const x = dt(a.to); return x.day === "aujourd'hui" ? `Jusqu'à ${x.hm}` : x.day === 'demain' ? `Jusqu'à demain ${x.hm}` : `Jusqu'au ${x.day} à ${x.hm}`; }
+  return 'En cours';
+}
+const WARN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2.5 1.5 21h21zm1 14.5h-2v2h2zm0-7h-2v5.5h2z"/></svg>';
+const openAlerts = new Set();
+function alertHTML(list, withLines) {
+  return list.map(a => {
+    const fl = withLines && !a.net && a.lines.length ? `<span class="fl">${a.lines.map(l => flag(l)).join('')}</span>` : '';
+    const where = a.only ? `Arrêt${a.stops.length > 1 ? 's' : ''} : ${a.stops.map(s => esc(D.stops[s])).join(', ')}` : a.net ? 'Tout le réseau' : '';
+    const sub = [a.ef, period(a), where].filter(Boolean).join(' · ');
+    const body = (a.text ? esc(a.text) : '') + (a.url ? `${a.text ? '\n' : ''}<a href="${esc(a.url)}" target="_blank" rel="noopener">Plus d'infos sur le site TILT</a>` : '');
+    const inner = `${WARN}<span><b>${esc(a.title)}</b><small>${sub}</small>${fl}</span>`;
+    return body ? `<details class="alert${a.hi ? ' hi' : ''}" data-a="${esc(a.id)}"${openAlerts.has(a.id) ? ' open' : ''}><summary>${inner}</summary><div class="ab">${body}</div></details>`
+      : `<div class="alert${a.hi ? ' hi' : ''}"><summary>${inner}</summary></div>`;
+  }).join('');
+}
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d.classList || !d.classList.contains('alert')) return;
+  if (d.open) openAlerts.add(d.dataset.a); else openAlerts.delete(d.dataset.a);
+}, true);
 // heure prévue (s) d'une course à une position ; null si le bus y est déjà passé
 function eta(t, i, m0, today) {
   const sched = m0 + t.x[i + 1] * 60, L = today && RT.live.get(t);
@@ -537,10 +633,18 @@ function show(v) {
   window.scrollTo(0, 0);
 }
 const visible = id => !$(id).hidden;
+function renderLines() {
+  $('lAlerts').innerHTML = alertHTML(RT.alerts.filter(a => a.net), false);
+  $('lineList').innerHTML = ORDER.filter(l => DIRS[l]).map(l => {
+    const al = alertsFor(l).filter(a => !a.net), on = al.filter(activeNow), hi = on.some(a => a.hi);
+    const word = x => x.length > 1 ? x.length + ' perturbations' : esc(x[0].ef || 'Perturbation');
+    const pert = al.length ? `<span class="pert${hi ? ' hi' : ''}">${WARN.replace(/22/g, '15')}${on.length ? word(on) : 'À venir : ' + word(al).toLowerCase()}</span>` : '';
+    return (l === MARKET[0] ? '<li class="sec"><h2>Lignes du marché</h2></li>' : '') +
+      `<li><button type="button" data-l="${l}">${flag(l, true)}<span><b>${esc(LINES[l][2])}</b><small>${esc(LINES[l][3])}</small>${pert}</span></button></li>`;
+  }).join('');
+}
 function showLines() {
-  $('lineList').innerHTML = ORDER.filter(l => DIRS[l]).map(l =>
-    (l === MARKET[0] ? '<li class="sec"><h2>Lignes du marché</h2></li>' : '') +
-    `<li><button type="button" data-l="${l}">${flag(l, true)}<span><b>${esc(LINES[l][2])}</b><small>${esc(LINES[l][3])}</small></span></button></li>`).join('');
+  renderLines();
   $('linesBack').hidden = !favs.length;
   show('vLines');
 }
@@ -568,6 +672,7 @@ function renderStops() {
   const l = pickLine, v = pickDir, now = new Date();
   const buses = running(l, now).filter(b => b.t.v === v).sort((a, b) => a.next.at - b.next.at);
   const list = stopsOf(l, v), before = new Map(), tail = [];
+  $('sAlerts').innerHTML = alertHTML(alertsFor(l), false);
   for (const b of buses) {
     const k = D.trips.indexOf(b.t);
     const at = list.indexOf(b.next.s);
@@ -695,7 +800,8 @@ function showHome() {
   show('vHome'); renderHome();
 }
 function renderHome() {
-  const now = new Date();
+  const now = new Date(), hal = RT.alerts.filter(a => favs.some(c => alertsFor(c.l, [c.s, c.to]).includes(a)));
+  $('hAlerts').innerHTML = alertHTML(hal, true);
   $('cards').innerHTML = favs.map((c, n) => {
     const x = departures(c, now, 1)[0];
     let when = '<span class="when none"><strong>—</strong><small>aucun bus</small></span>';
@@ -722,6 +828,7 @@ function showDetail(c) {
 
 function renderDetail() {
   const now = new Date();
+  $('dAlerts').innerHTML = alertHTML(alertsFor(cur.l, [cur.s, cur.to]), false);
   deps = departures(cur, now, 8);
   if (sel >= deps.length) sel = 0;
   const first = deps[0];
@@ -1144,6 +1251,7 @@ function busText(b) {
 function renderBuses() {
   if (!cur) return;
   const now = new Date();
+  $('mAlerts').innerHTML = alertHTML(alertsFor(cur.l), false);
   const list = running(cur.l, now).sort((a, b) => (a.t.v !== cur.v) - (b.t.v !== cur.v) || a.next.at - b.next.at);
   if (map && Lf && lineLayer) {
     drawLine();
@@ -1381,6 +1489,8 @@ async function runPlan() {
     const go = sameDay && inMin <= 90 ? (inMin <= 0 ? '<span class="go">Pars maintenant</span>' : `<span class="go">Pars dans ${inMin} min</span>`) : sameDay ? `Départ à ${clock(r.leave)}` : tomorrow ? 'Demain' : esc(fmtDate(ld));
     const chips = r.legs.map(l => l.k === 'walk' ? `<span class="w">🚶${Math.max(1, Math.round(l.w / 60))}</span>` : flag(l.t.l)).join('<span class="sep">›</span>');
     const live = r.rides.some(x => x.live);
+    const pal = [...new Set(r.rides.flatMap(x => alertsFor(x.t.l, [x.from, x.to], x.dep)))];
+    const pw = pal.length ? `<div class="pw${pal.some(a => a.hi) ? ' hi' : ''}">${WARN.replace(/22/g, '18')}<span>${pal.map(a => esc(a.title)).join(' · ')}</span></div>` : '';
     const rows = [];
     let prevArr = null;
     for (const l of r.legs) {
@@ -1400,7 +1510,7 @@ async function runPlan() {
     return `<li${n === 0 && !walkBest ? ' class="best"' : ''}><details${n === 0 && !walkBest ? ' open' : ''}><summary>
       <div class="ph"><b>${clock(r.leave)} → ${clock(r.arrive)}</b><span>${dur} min</span></div>
       <div class="sub">${go} · ${nT ? nT + ' correspondance' + (nT > 1 ? 's' : '') : 'direct'}${live ? ` · ${DOT}en direct` : ''}${r.arrive === best && n ? ' · arrive le plus tôt' : ''}</div>
-      <div class="chips">${chips}</div></summary>
+      <div class="chips">${chips}</div>${pw}</summary>
       <ol class="legs">${rows.join('')}</ol>
       <button type="button" class="chg follow" data-n="${n}">Suivre ${first.t.l === 'MAC' ? 'le Macareux' : esc(lineName(first.t.l).replace(/^Ligne /, 'le bus '))} depuis ${esc(D.stops[first.from])}</button>
     </details></li>`;
@@ -1562,6 +1672,7 @@ document.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click'
 
 function tick() {
   if (visible('vHome')) renderHome();
+  if (visible('vLines')) renderLines();
   if (visible('vNear') && lastNear) renderNear(lastNear);
   if (visible('vMap')) renderBuses();
   if (visible('vStops')) renderStops();
